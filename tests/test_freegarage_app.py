@@ -1,0 +1,147 @@
+"""FreeGarage's own server, store and network guard, against a real server on 127.0.0.1 with a throwaway data folder."""
+import http.client
+import json
+import pathlib
+import sys
+import threading
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from freegarage import demosave, netguard, server  # noqa: E402
+from freegarage.store import Store, StoreError  # noqa: E402
+
+
+@pytest.fixture()
+def app(tmp_path):
+    httpd, a = server.serve(0, tmp_path / 'home')
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    yield a
+    httpd.shutdown()
+    httpd.server_close()
+
+
+def call(app, method, path, body=None, headers=None, raw=None):
+    c = http.client.HTTPConnection('127.0.0.1', app.port, timeout=10)
+    h = {'Host': '127.0.0.1:%d' % app.port}
+    h.update(headers or {})
+    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
+    c.request(method, path, body=data, headers=h)
+    r = c.getresponse()
+    out = r.read()
+    c.close()
+    try:
+        return r.status, json.loads(out)
+    except ValueError:
+        return r.status, out
+
+
+def cash(ov, who):
+    return next(x for x in ov['money'] if x['who'] == who and x['kind'] == 'cash')
+
+
+def test_ui_is_served_with_a_strict_policy(app):
+    c = http.client.HTTPConnection('127.0.0.1', app.port)
+    c.request('GET', '/', headers={'Host': '127.0.0.1:%d' % app.port})
+    r = c.getresponse()
+    assert r.status == 200
+    assert "default-src 'self'" in r.getheader('Content-Security-Policy')
+    assert b'Based on Save Garage by NotHGM' in r.read()
+
+
+def test_wrong_host_and_origin_are_refused(app):
+    assert call(app, 'GET', '/api/state', headers={'Host': 'evil.example'})[0] == 403
+    assert call(app, 'GET', '/api/state', headers={'Origin': 'https://evil.example'})[0] == 403
+    assert call(app, 'POST', '/api/demo', headers={'Origin': 'https://evil.example'})[0] == 403
+    assert call(app, 'GET', '/api/state')[0] == 200
+
+
+def test_no_path_escapes_the_ui_folder(app):
+    for p in ('/../README.md', '/..%2fREADME.md', '/%2e%2e/core/money.py', '/core/money.py'):
+        assert call(app, 'GET', p)[0] == 404
+
+
+def test_demo_edit_backup_undo_roundtrip(app):
+    assert call(app, 'POST', '/api/demo')[1]['name'] == 'demo-save'
+    _, ov = call(app, 'GET', '/api/saves/demo-save/overview')
+    before = cash(ov, 'Lucia')
+    assert before['value'] == 12000
+    st, res = call(app, 'POST', '/api/saves/demo-save/apply', {'edits': {'money': [
+        {'inv': 0, 'idx': before['idx'], 'value': before['value'], 'newValue': 15000}]}})
+    assert st == 200, res
+    assert cash(res['overview'], 'Lucia')['value'] == 15000
+    assert cash(call(app, 'GET', '/api/saves/demo-save/overview')[1], 'Lucia')['value'] == 15000
+    backups = call(app, 'GET', '/api/saves/demo-save/backups')[1]['backups']
+    assert [b['id'] for b in backups] == [res['backup']]
+    st, back = call(app, 'POST', '/api/saves/demo-save/restore', {'id': res['backup']})
+    assert st == 200 and cash(back['overview'], 'Lucia')['value'] == 12000
+    assert len(call(app, 'GET', '/api/saves/demo-save/backups')[1]['backups']) == 2      # the restore is undoable too
+
+
+def test_a_value_over_the_limit_is_cut_back_not_written_raw(app):
+    call(app, 'POST', '/api/demo')
+    before = cash(call(app, 'GET', '/api/saves/demo-save/overview')[1], 'Jason')
+    _, res = call(app, 'POST', '/api/saves/demo-save/apply', {'edits': {'money': [
+        {'inv': 1, 'idx': before['idx'], 'value': before['value'], 'newValue': 9999999}]}})
+    assert cash(res['overview'], 'Jason')['value'] == before['max']
+
+
+def test_save_is_not_written_when_the_backup_fails(app, monkeypatch):
+    call(app, 'POST', '/api/demo')
+    p = app.store.path('demo-save')
+    old = p.read_bytes()
+    ov = call(app, 'GET', '/api/saves/demo-save/overview')[1]
+    c = cash(ov, 'Lucia')
+
+    def boom(*a, **k):
+        raise StoreError('backup_failed', 'disk full')
+    monkeypatch.setattr(app.store, 'backup', boom)
+    st, res = call(app, 'POST', '/api/saves/demo-save/apply', {'edits': {'money': [
+        {'inv': 0, 'idx': c['idx'], 'value': c['value'], 'newValue': 1}]}})
+    assert st == 400 and res['error'] == 'backup_failed'
+    assert p.read_bytes() == old
+
+
+def test_a_save_that_fails_the_check_is_put_back(tmp_path):
+    s = Store(tmp_path)
+    s.import_save('a', b'original-bytes')
+
+    def bad(_b):
+        raise ValueError('does not parse')
+    with pytest.raises(StoreError):
+        s.write_edit('a', b'new-bytes', bad)
+    assert s.read('a') == b'original-bytes'
+    assert len(s.list_backups('a')) == 1
+
+
+def test_names_cannot_climb_out_of_the_data_folder(app):
+    for n in ('../x', 'a/b', '..', '.hidden', ''):
+        assert call(app, 'POST', '/api/saves?name=' + n, raw=demosave.build())[0] in (400, 404), n
+    assert call(app, 'GET', '/api/saves/..%2f..%2fetc/overview')[0] in (400, 404)
+
+
+def test_a_file_that_is_not_a_save_is_refused(app):
+    st, res = call(app, 'POST', '/api/saves?name=junk', raw=b'not a save at all')
+    assert st == 422 and res['error'] == 'not_a_decrypted_save'
+    assert 'junk' not in call(app, 'GET', '/api/state')[1]['saves']
+
+
+def test_importing_over_an_existing_save_keeps_the_old_one(app):
+    call(app, 'POST', '/api/saves?name=mine', raw=demosave.build())
+    call(app, 'POST', '/api/saves?name=mine', raw=demosave.build(lucia=(1, 2), jason=(3, 4)))
+    assert len(call(app, 'GET', '/api/saves/mine/backups')[1]['backups']) == 1
+
+
+def test_only_garlicsaves_is_ever_allowed_and_only_after_agreeing(app):
+    yes = {'mode': 'garlic', 'agree': True}
+    assert netguard.allowed('garlicsaves.com', yes)
+    assert netguard.allowed('api.garlicsaves.com', yes)
+    for host in ('evil.example', 'garlicsaves.com.evil.example', 'notgarlicsaves.com', 'savegarage.dev', '127.0.0.1', ''):
+        assert not netguard.allowed(host, yes), host
+    for consent in (None, {}, {'mode': 'garlic', 'agree': False}, {'mode': 'own', 'agree': True}, {'mode': 'later'}):
+        assert not netguard.allowed('garlicsaves.com', consent), consent
+    assert call(app, 'POST', '/api/consent', {'mode': 'garlic'})[0] == 400          # Cancel is not consent
+    assert call(app, 'POST', '/api/consent', {'mode': 'garlic', 'agree': True})[0] == 200
+    assert call(app, 'GET', '/api/state')[1]['consent'] == yes
+    assert call(app, 'POST', '/api/consent', {'mode': 'own'})[1] == {'mode': 'own', 'agree': False}
