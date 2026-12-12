@@ -1,1 +1,8 @@
-/* gear page styles. Classes only: the CSP blocks style attributes. */
+/* Gear page styles. Classes only: the CSP blocks style attributes. */
+.who { font-size: 20px; font-weight: 700; margin: 6px 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.who .sub { font-weight: 400; font-size: 14px; }
+.small-in { width: 92px; min-height: 40px; padding: 0 12px; }
+.filters { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .filters { grid-template-columns: 2fr 1fr 1fr; } }
+.rows .act select { min-height: 40px; max-width: 180px; }
+.title .sub { margin-left: 8px; }

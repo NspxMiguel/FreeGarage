@@ -1,1 +1,7 @@
-/* wardrobe page styles. Classes only: the CSP blocks style attributes. */
+/* Wardrobe page styles. Classes only: the CSP blocks style attributes. */
+.fields { align-items: end; }
+.field-col { display: grid; gap: 4px; }
+.field-col select { width: 100%; }
+.hexid { color: var(--t4); font-size: 13px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 999px; margin-left: 8px; vertical-align: -1px; border: 1px solid var(--line2); background: var(--t4); }
+.title .sub { margin-left: 8px; }

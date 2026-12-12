@@ -244,7 +244,7 @@ def make_handler(app):
             for rx, fn in routes.GET:
                 m = rx.match(path)
                 if m:
-                    return self._json(fn(app, m, None))
+                    return self._json(fn(app, m, None, parse_qs(urlsplit(self.path).query)))
             if path.startswith('/api/'):
                 raise ApiError(404, 'not_found')
             rel = 'index.html' if path in ('', '/') else path.lstrip('/')
@@ -289,7 +289,7 @@ def make_handler(app):
             for rx, fn in routes.POST:
                 m = rx.match(path)
                 if m:
-                    return self._json(fn(app, m, json.loads(self._body(1 << 20) or b'{}')))
+                    return self._json(fn(app, m, json.loads(self._body(1 << 20) or b'{}'), parse_qs(urlsplit(self.path).query)))
             raise ApiError(404, 'not_found')
     return H
 

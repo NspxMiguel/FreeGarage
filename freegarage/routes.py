@@ -1,7 +1,7 @@
 """Extra API routes, kept out of server.py so each page's server side lives in its own module.
 
-A route is (compiled regex, handler). A handler is called as handler(app, match, body) where body is the parsed JSON
-(POST) or None (GET), and returns a JSON-able object. It raises server.ApiError for a refusal. Nothing here may open a
+A route is (compiled regex, handler). A handler is called as handler(app, match, body, query) where body is the parsed JSON
+(POST) or None (GET) and query is parse_qs of the URL's query string, and returns a JSON-able object. It raises server.ApiError for a refusal. Nothing here may open a
 network connection (tests/test_core_has_no_network.py checks the whole package).
 """
 import re
