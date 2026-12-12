@@ -2,26 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
 <title>FreeGarage</title>
 <link rel="stylesheet" href="/app.css">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 </head>
 <body>
-<div class="shell">
-  <nav class="rail glass" aria-label="Sections">
-    <div class="brand">Free<span>Garage</span></div>
-    <ul id="nav"></ul>
-    <p class="rail-foot"><b>On this computer only</b>No account, no tracking.</p>
-  </nav>
-  <main id="view" tabindex="-1"></main>
-</div>
+<header class="top"><span class="wordmark">FreeGarage</span><span class="local">This computer only</span></header>
+<main id="view" tabindex="-1"></main>
 <footer class="legal">
   <span id="attribution">Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" rel="noreferrer noopener">https://github.com/NotHGM/save-garage</a>)</span>
   <span id="modified">FreeGarage is a modified, unofficial version. It is not made, checked or supported by NotHGM.</span>
   <span id="version"></span>
 </footer>
+<nav class="tabs glass" aria-label="Sections"><ul id="nav"></ul></nav>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="modal" class="wizard" hidden></div>
 <script src="/app.js"></script>

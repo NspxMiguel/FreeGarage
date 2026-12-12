@@ -38,16 +38,16 @@ async function run(tag, scheme, ctxOpts) {
   await page.getByRole('button', { name: 'Continue' }).click(); await page.waitForTimeout(900);
   await page.getByRole('button', { name: 'Finish setup' }).click(); await page.waitForSelector('.wizard', { state: 'hidden' }); await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${tag}-4-home.png` });
-  await page.getByRole('button', { name: 'Try the demo save' }).click(); await page.waitForSelector('.money-row'); await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Try the demo save' }).click(); await page.waitForSelector('.hero'); await page.waitForTimeout(600);
   const input = page.locator('input[type=number]').first();
   await input.fill('15000'); await input.dispatchEvent('input'); await page.waitForSelector('.bar:not([hidden])'); await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${tag}-5-money.png` });
-  await page.getByRole('button', { name: 'Save changes' }).click(); await page.waitForSelector('.toast.ok'); await page.waitForTimeout(3800);
+  await page.getByRole('button', { name: 'Save', exact: true }).click(); await page.waitForSelector('.toast.ok'); await page.waitForTimeout(3800);
   await page.route('**/feature/garage', r => r.fulfill({ contentType: 'application/json', body: fixture }));   // made-up cars: the demo save has no garage
-  await page.locator('#nav button', { hasText: 'Garage' }).click(); await page.waitForSelector('.car'); await page.waitForTimeout(500);
-  await page.locator('.car .btn', { hasText: 'Edit' }).first().click(); await page.waitForTimeout(400);
+  await page.locator('#nav button', { hasText: 'Garage' }).click(); await page.waitForSelector('.rows li'); await page.waitForTimeout(500);
+  await page.locator('.rows li .btn', { hasText: 'Edit' }).first().click(); await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/${tag}-6-garage.png` });
-  await page.locator('#nav button', { hasText: 'Backups' }).click(); await page.waitForSelector('.list li'); await page.waitForTimeout(400);
+  await page.locator('#nav button', { hasText: 'Backups' }).click(); await page.waitForSelector('.rows li'); await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/${tag}-7-backups.png` });
   await page.locator('#nav button', { hasText: 'Privacy' }).click(); await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${tag}-8-privacy.png` });
