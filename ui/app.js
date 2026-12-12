@@ -34,8 +34,12 @@ const enc = encodeURIComponent;
 function toast(msg, kind) { const t = h('div', { class: 'toast ' + (kind || '') }, msg); $('#toasts').append(t); setTimeout(() => t.remove(), 4200); }
 
 const NAV = [['home', 'Home', 'M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z'], ['money', 'Money', 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z'],
-  ['garage', 'Garage', 'M4 14l2-5a2 2 0 012-1.4h8A2 2 0 0118 9l2 5v4h-3v-2H7v2H4zM7.5 14h.01M16.5 14h.01'], ['more', 'More', 'M5 12h.01M12 12h.01M19 12h.01'],
-  ['backups', 'Backups', 'M4 12a8 8 0 108-8 8 8 0 00-5.7 2.4L4 8M4 4v4h4M12 8v4l3 2'], ['privacy', 'Privacy', 'M12 3l8 3v6c0 4.4-3.1 7.7-8 9-4.9-1.3-8-4.6-8-9V6zM9 12l2 2 4-4']];
+  ['garage', 'Garage', 'M4 14l2-5a2 2 0 012-1.4h8A2 2 0 0118 9l2 5v4h-3v-2H7v2H4zM7.5 14h.01M16.5 14h.01'],
+  ['wardrobe', 'Wardrobe', 'M9 4l-5 3 2 3 2-1v11h8V9l2 1 2-3-5-3a3 3 0 01-6 0z'],
+  ['gear', 'Gear', 'M4 8h16v10H4zM9 8V6h6v2M4 13h16'],
+  ['progress', 'Progress', 'M4 18V9M10 18V5M16 18v-7M22 18H2'],
+  ['share', 'Share', 'M12 4v11M8 8l4-4 4 4M5 13v6h14v-6'],
+  ['settings', 'Settings', 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 00-2-1.2L14 3h-4l-.6 2.6a7 7 0 00-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 005 12a7 7 0 00.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 002 1.2L10 21h4l.6-2.6a7 7 0 002-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z']];
 function icon(d) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); return s; }
 function renderNav() {
   const ul = $('#nav'); ul.replaceChildren();
@@ -56,7 +60,7 @@ async function load() {
   if (!state.info.setup) wizard();
 }
 async function openSave(name, quiet) {
-  state.current = name; state.edits.clear(); state.garage = null; state.pend = null; state.open = null;
+  state.current = name; state.edits.clear(); state.garage = null; state.pend = null; state.open = null; kit.forget(); kit.discard();
   state.overview = await api('/api/saves/' + enc(name) + '/overview');
   if (!quiet) { renderNav(); render(); }
 }
@@ -277,18 +281,7 @@ function garageBody() {
   return wrap;
 }
 
-function viewMore() {
-  if (!state.current) return noSave();
-  const host = h('p', { class: 'sub' }, 'Reading your save…');
-  api('/api/saves/' + enc(state.current) + '/features').then(r => {
-    host.replaceWith(h('div', {}, h('p', { class: 'note' }, h('b', {}, 'Heads up. '), r.note), h('div', { class: 'label' }, 'Parts'),
-      h('ul', { class: 'rows' }, r.features.map(f => h('li', {}, h('div', { class: 'main' }, h('div', { class: 'title' }, f.title), h('div', { class: 'sub' }, f.status === 'ready' ? 'Readable. Its page is not built yet.' : 'This save does not have what it needs (' + f.problem + ').')),
-        h('div', { class: 'act' }, h('span', { class: 'tag warn' }, f.risk || 'experimental')))))));
-  }).catch(e => host.replaceWith(h('p', { class: 'note' }, say(e))));
-  return h('section', { class: 'page' }, h('h1', {}, 'More'), h('p', { class: 'lede' }, 'Wardrobe, looks, levels and more. Each says if it fits your save and how risky it is.'), host);
-}
-
-function viewBackups() {
+function viewBackups(embed) {
   if (!state.current) return noSave();
   const host = h('p', { class: 'sub' }, 'Loading…');
   api('/api/saves/' + enc(state.current) + '/backups').then(r => {
@@ -296,12 +289,12 @@ function viewBackups() {
         h('button', { class: 'btn sm', type: 'button', onclick: async () => { try { const x = await post('/api/saves/' + enc(state.current) + '/restore', { id: b.id }); state.overview = x.overview; state.garage = null; toast('Restored. What you had before is in the list too.', 'ok'); render(); } catch (e) { toast(say(e), 'err'); } } }, 'Restore'))))
       : h('p', { class: 'note' }, 'No backups yet. The first one is made when you save a change.'));
   }).catch(e => host.replaceWith(h('p', { class: 'note' }, say(e))));
-  return h('section', { class: 'page' }, h('h1', {}, 'Backups'), h('p', { class: 'lede' }, 'Made before every change and every restore. FreeGarage never overwrites or deletes them.'), host);
+  return h('section', embed ? {} : { class: 'page' }, h(embed ? 'h2' : 'h1', {}, 'Backups'), h('p', { class: 'lede' }, 'Made before every change and every restore. FreeGarage never overwrites or deletes them.'), host);
 }
 
-function viewPrivacy() {
+function viewPrivacy(embed) {
   const c = state.info.consent, s = state.info.setup, label = { ps5: 'PS5', 'ps5-unlocked': 'Unlocked PS5', xbox: 'Xbox' };
-  return h('section', { class: 'page' }, h('h1', {}, 'Privacy'), h('p', { class: 'lede' }, 'Right now nothing leaves this computer. No telemetry, no updater, no server of ours.'),
+  return h('section', embed ? {} : { class: 'page' }, h(embed ? 'h2' : 'h1', {}, 'Privacy'), h('p', { class: 'lede' }, 'Right now nothing leaves this computer. No telemetry, no updater, no server of ours.'),
     h('div', { class: 'label' }, 'Your setup'),
     h('ul', { class: 'rows' }, h('li', {}, h('span', { class: 'sub' }, 'Console'), h('span', {}, s ? label[s.platform] : 'Not chosen')),
       h('li', {}, h('span', { class: 'sub' }, 'GarlicSaves'), h('span', {}, c && c.mode === 'garlic' && c.agree ? 'Agreed' : 'Not used')),
@@ -311,6 +304,7 @@ function viewPrivacy() {
     h('ul', { class: 'rows' }, state.info.allowedHosts.map(x => h('li', {}, h('code', { class: 'num' }, x), h('span', { class: 'tag' }, c && c.mode === 'garlic' && c.agree ? 'allowed' : 'blocked')))),
     h('p', { class: 'small top10' }, 'Only if you choose GarlicSaves and press Agree. Fetching a save from a console is a later step, so no connection is made in any mode today.'));
 }
-function render() { const v = $('#view'); v.replaceChildren(({ home: viewHome, money: viewMoney, garage: viewGarage, more: viewMore, backups: viewBackups, privacy: viewPrivacy }[state.view] || viewHome)()); }
+function viewSettings() { return h('section', { class: 'page' }, h('h1', {}, 'Settings'), h('div', { class: 'settings-block' }, viewBackups(true)), h('div', { class: 'settings-block' }, viewPrivacy(true))); }
+function render() { const v = $('#view'); v.replaceChildren((PAGES[state.view] || { home: viewHome, money: viewMoney, garage: viewGarage, settings: viewSettings }[state.view] || viewHome)()); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) { $('#modal').hidden = true; $('#modal').replaceChildren(); } });
 load().catch(e => { $('#view').replaceChildren(h('p', { class: 'note' }, 'FreeGarage could not start: ' + (e.message || e))); });

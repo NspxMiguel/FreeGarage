@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import freegarage
-from freegarage import demosave, netguard
+from freegarage import demosave, netguard, routes
 from freegarage.store import MAX_SAVE, Store, StoreError
 
 import money
@@ -49,6 +49,12 @@ FEATURES = (('garage', 'Garage and cars'), ('items', 'Items and gear'), ('consum
             ('outfits', 'Outfits and wardrobe'), ('barber', 'Barber and hair'), ('nails', 'Nail salon'),
             ('tattoos', 'Tattoos'), ('charlooks', 'Character looks'), ('levels', 'Levels and body'),
             ('mmchar', 'Character model glitches'))
+# Extra read-only parts a page may ask for (Wardrobe, Gear, Progress). Module name -> reader function.
+EXTRA_READERS = {k: 'read' for k in ('guns', 'ammo', 'storyhair', 'player', 'world', 'teleport', 'fog', 'radio', 'phonecontacts',
+                                      'newsapp', 'challenges', 'checklist', 'compendium', 'discovery', 'gyms', 'activities',
+                                      'robberies', 'fencing', 'activities2', 'hoops', 'vehicles_compendium', 'collectibles2',
+                                      'sidemissions', 'socialposts', 'storyfixes', 'tasks', 'gangs', 'growth')}
+READ_IDS = frozenset(dict(FEATURES)) | frozenset(EXTRA_READERS)
 EXPERIMENTAL_NOTE = 'Experimental: made by the original author without a console to test on. Keep the backup.'
 
 
@@ -146,6 +152,9 @@ class App:
         return {'backup': bid, 'log': log, 'overview': overview(new)}
 
 
+routes.load()
+
+
 def make_handler(app):
     class H(BaseHTTPRequestHandler):
         server_version = 'FreeGarage'
@@ -225,13 +234,17 @@ def make_handler(app):
             m = re.match(r'/api/saves/([^/]+)/feature/([a-z]+)\Z', path)
             if m:
                 name, fid = m.groups()
-                if fid not in dict(FEATURES):
+                if fid not in READ_IDS:
                     raise ApiError(404, 'not_found')
                 try:
                     data = __import__(fid).read(app.store.read(name))
                 except Exception as e:
                     raise ApiError(422, 'needs_full_save', getattr(e, 'code', None) or str(e)[:120]) from e
                 return self._send(200, json.dumps(data, default=str).encode(), 'application/json')
+            for rx, fn in routes.GET:
+                m = rx.match(path)
+                if m:
+                    return self._json(fn(app, m, None))
             if path.startswith('/api/'):
                 raise ApiError(404, 'not_found')
             rel = 'index.html' if path in ('', '/') else path.lstrip('/')
@@ -273,6 +286,10 @@ def make_handler(app):
                     with app.lock:
                         n = app.store.restore(name, body.get('id'))
                     return self._json({'size': n, 'overview': overview(app.store.read(name))})
+            for rx, fn in routes.POST:
+                m = rx.match(path)
+                if m:
+                    return self._json(fn(app, m, json.loads(self._body(1 << 20) or b'{}')))
             raise ApiError(404, 'not_found')
     return H
 

@@ -120,3 +120,19 @@ input[type=number], .money { font-family: ui-monospace, "SF Mono", Menlo, Consol
 .row.top16{display:flex;gap:10px;flex-wrap:wrap}
 .pick-row{cursor:pointer}.scroll360{max-height:360px;overflow:auto}.full{width:100%}
 .amount{padding:14px 0 40px}
+
+/* sections used by the Wardrobe, Gear, Progress and Share pages */
+.sec { border-top: 1px solid var(--line); }
+.sec:first-of-type { border-top: 0; }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 64px; padding: 14px 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.sec-title { display: grid; gap: 2px; font-size: 19px; font-weight: 600; }
+.sec-title .sub { font-weight: 400; font-size: 15px; }
+.sec-head::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--t3); border-bottom: 2px solid var(--t3); transform: rotate(45deg); transition: transform var(--d2) var(--ease); flex-shrink: 0; margin-left: auto; }
+.sec-head[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.sec-head .tag { margin-left: auto; margin-right: 12px; }
+.sec-body { padding: 0 0 26px; display: grid; gap: 14px; }
+.sec-body[hidden] { display: none; }
+.note.loud { border-color: var(--warn); color: var(--t1); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 20px; }
+.settings-block { margin-top: 36px; } .settings-block:first-of-type { margin-top: 8px; }
+.settings-block h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 6px; }
