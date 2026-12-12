@@ -17,7 +17,7 @@ const srv = spawn(py, ['-m', 'freegarage', '--no-open', '--port', String(port), 
 for (let i = 0; i < 50; i++) { try { if ((await fetch(base + '/api/state')).ok) break; } catch {} await Bun.sleep(100); }
 const browser = await webkit.launch();
 let bad = 0;
-for (const [tag, scheme, vp] of [['desktop-dark', 'dark', { width: 1440, height: 900 }], ['mobile-light', 'light', { width: 390, height: 844 }]]) {
+for (const [tag, scheme, vp] of [['desktop-dark', 'dark', { width: 1600, height: 900 }]]) {
   const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme, deviceScaleFactor: 1, isMobile: vp.width < 500 });
   const page = await ctx.newPage(); const errors = [], ext = [];
   page.on('pageerror', e => errors.push(String(e)));
@@ -36,11 +36,8 @@ for (const [tag, scheme, vp] of [['desktop-dark', 'dark', { width: 1440, height:
     await page.getByRole('button', { name: new RegExp('^' + p, 'i') }).first().click(); await page.waitForSelector('.page');
     for (let n = 0; n < 25; n++) { const c = page.locator('.sec-head[aria-expanded="false"]'); if (!(await c.count())) break; await c.first().click(); await page.waitForTimeout(250); }
     await page.waitForTimeout(700);
-    const hh = await page.evaluate(() => document.documentElement.scrollHeight);
-    await page.setViewportSize({ width: vp.width, height: Math.min(hh, 3000) });
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: `${out}/${p}-${tag}.png` });
-    await page.setViewportSize(vp);
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+    await page.screenshot({ path: `${out}/${p}-${tag}.png` });   // 16:9 window, top of the page
   }
   console.log(tag, 'page errors:', errors.length ? errors.join(' | ') : 'none', '| requests outside 127.0.0.1:', ext.length ? ext.join(' ') : 'none');
   if (errors.length || ext.length) bad++;

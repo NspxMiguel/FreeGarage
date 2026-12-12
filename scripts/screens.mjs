@@ -53,7 +53,6 @@ async function run(tag, scheme, ctxOpts) {
   await ctx.close(); srv.kill(); await Bun.sleep(300);
 }
 try {
-  await run('desktop-light', 'light', { viewport: { width: 1280, height: 860 } });
-  await run('desktop-dark', 'dark', { viewport: { width: 1280, height: 860 } });
-  await run('mobile-light', 'light', { ...devices['iPhone 15'] });
+  await run('desktop-light', 'light', { viewport: { width: 1600, height: 900 } });
+  await run('desktop-dark', 'dark', { viewport: { width: 1600, height: 900 } });
 } finally { await browser.close(); }
