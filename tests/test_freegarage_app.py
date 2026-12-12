@@ -179,3 +179,35 @@ def test_setup_wizard_maps_each_console_to_the_right_consent(app):
     assert call(app, 'POST', '/api/setup', {'platform': 'xbox'})[1]['consent']['mode'] == 'later'
     assert call(app, 'POST', '/api/setup', {'platform': 'switch'})[0] == 400
     assert call(app, 'GET', '/api/state')[1]['setup']['platform'] == 'xbox'
+
+
+def _demo_name(app):
+    return call(app, 'POST', '/api/demo')[1]['name']
+
+
+def test_search_routes_return_trimmed_pages(app):
+    s, r = call(app, 'GET', '/api/items/search?q=cap')
+    assert s == 200 and r['shown'] <= 60 and r['total'] >= r['shown']
+    s, r = call(app, 'GET', '/api/wardrobe/kits?q=hat')
+    assert s == 200 and r['total'] > 0 and all('id' in k for k in r['kits'])
+    s, r = call(app, 'GET', '/api/teleport/spots?q=diner')
+    assert s == 200 and r['total'] > 0 and all(('x' in x and 'y' in x) for x in r['spots'])
+    s, r = call(app, 'GET', '/api/teleport/spots?area=Nowhere')
+    assert s == 200 and r['total'] == 0
+
+
+def test_share_preview_refuses_garbage_and_never_writes(app):
+    name = _demo_name(app)
+    before = app.store.read(name)
+    s, r = call(app, 'POST', '/api/saves/%s/share/preview' % name, {'code': 'not a code'})
+    assert s == 400
+    s, r = call(app, 'POST', '/api/saves/%s/share/export' % name, {'key': '00000000'})
+    assert s == 400
+    assert app.store.read(name) == before
+
+
+def test_new_pages_are_served(app):
+    for f in ('gear.js', 'wardrobe.js', 'progress.js', 'share.js', 'garage2.js'):
+        c = http.client.HTTPConnection('127.0.0.1', app.port)
+        c.request('GET', '/' + f, headers={'Host': '127.0.0.1:%d' % app.port})
+        assert c.getresponse().status == 200

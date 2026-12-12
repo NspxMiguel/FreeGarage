@@ -45,4 +45,10 @@ F['charlooks'] = dict(presets={}, sliders=[dict(id='f0000001', name='Butt: shape
     characters=dict(lucia=dict(problem=None, detail=None, records=[1], now=None, own=dict(records={'3db5f65a': [['aaaaaaaa', 'bbbbbbbb']]}), shape={}), jason=dict(problem='looks_layout', detail='section', records=[], now=None, own=None, shape={})))
 F['mmchar'] = dict(characters=dict(lucia=dict(records=3, kits=[dict(id='a0000001', name='Story Bob'), dict(id='a0000002', name='Rose Vine tattoo')]), jason=dict(records=3, kits=[dict(id='a0000003', name='Buzz Cut')])),
     models=[dict(id='a1000001', name='Lucia (story)', model='player_lucia'), dict(id='a1000002', name='Jason (story)', model='player_jason')], model='a1000001', modelName='Lucia (story)')
+F['checklist'] = dict(feature='checklist', risk='low', complete=9, of=24, possible=[], overall=dict(label='100% COMPLETION', stored=41.2, computed=41.2, consistent=True), lines=[
+    dict(key=k, label=l, section=s, value=v, shown=v, of=o, unit='count', percent=p, done=p >= 100) for k, l, s, v, o, p in [
+        ('story', 'STORY COMPLETION', 'Story', 52, 100, 52.0), ('gyms', 'GYMS', 'Fitness', 4, 4, 100.0), ('guns', 'WEAPONS', 'Collection', 31, 50, 62.0), ('vehicles', 'VEHICLES', 'Collection', 12, 80, 15.0)]])
+F['phonecontacts'] = dict(feature='contacts', risk='experimental', add=[], restore=[dict(id='c1000001', name='Brian', phones=['Burner']), dict(id='c1000002', name='Dre', phones=['Main'])])
+F['storyfixes'] = dict(feature='storyFixes', risk='experimental', fixes=[dict(key='fix1', name='Stuck bank job', state='stuck', canFix=True), dict(key='fix2', name='Other', state='armed', canFix=False)])
+F['socialposts'] = dict(feature='missedEvents', risk='tested', events=[dict(key='p1', name='Beach party post', state='missed', canReoffer=True)])
 print(json.dumps(F))

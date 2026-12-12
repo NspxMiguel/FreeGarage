@@ -34,7 +34,7 @@ for (const [tag, scheme, vp] of [['desktop-dark', 'dark', { width: 1440, height:
   await page.goto(base + '/'); await page.waitForSelector('.page');
   for (const p of pages) {
     await page.getByRole('button', { name: new RegExp('^' + p, 'i') }).first().click(); await page.waitForSelector('.page');
-    for (const h of await page.locator('.sec-head').all()) { await h.click(); await page.waitForTimeout(250); }
+    for (const h of await page.locator('.sec-head[aria-expanded="false"]').all()) { await h.click(); await page.waitForTimeout(250); }
     await page.waitForTimeout(700);
     const hh = await page.evaluate(() => document.documentElement.scrollHeight);
     await page.setViewportSize({ width: vp.width, height: Math.min(hh, 4200) });

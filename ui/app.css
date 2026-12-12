@@ -136,3 +136,5 @@ input[type=number], .money { font-family: ui-monospace, "SF Mono", Menlo, Consol
 .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 20px; }
 .settings-block { margin-top: 36px; } .settings-block:first-of-type { margin-top: 8px; }
 .settings-block h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 6px; }
+.fields .small-in { width: 100%; }
+textarea.code { font-family: var(--mono, ui-monospace, monospace); font-size: 13px; word-break: break-all; }
