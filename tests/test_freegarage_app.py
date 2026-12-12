@@ -163,3 +163,19 @@ def test_unknown_feature_is_404_and_no_module_name_is_taken_from_the_page(app):
         assert call(app, 'GET', '/api/saves/demo-save/feature/' + f)[0] == 404, f
     st, g = call(app, 'GET', '/api/saves/demo-save/feature/garage')
     assert st == 200 and g['problem'] == 'garage_layout'      # read, but it says this save has no garage
+
+
+def test_setup_wizard_maps_each_console_to_the_right_consent(app):
+    assert call(app, 'POST', '/api/setup', {'platform': 'ps5'})[0] == 400                    # must answer the GarlicSaves question
+    st, r = call(app, 'POST', '/api/setup', {'platform': 'ps5', 'garlic': True})
+    assert st == 200 and r['consent'] == {'mode': 'garlic', 'agree': True}
+    assert netguard.allowed('garlicsaves.com', r['consent'])
+    r = call(app, 'POST', '/api/setup', {'platform': 'ps5', 'garlic': False})[1]
+    assert r['consent'] == {'mode': 'later', 'agree': False} and not netguard.allowed('garlicsaves.com', r['consent'])
+    r = call(app, 'POST', '/api/setup', {'platform': 'ps5-unlocked', 'consoleIp': '192.168.1.50'})[1]
+    assert r['consent']['mode'] == 'own' and not netguard.allowed('garlicsaves.com', r['consent'])
+    for bad in ('8.8.8.8', '1.2.3', 'evil.example', '192.169.0.1', '172.32.0.1'):
+        assert call(app, 'POST', '/api/setup', {'platform': 'ps5-unlocked', 'consoleIp': bad})[0] == 400, bad
+    assert call(app, 'POST', '/api/setup', {'platform': 'xbox'})[1]['consent']['mode'] == 'later'
+    assert call(app, 'POST', '/api/setup', {'platform': 'switch'})[0] == 400
+    assert call(app, 'GET', '/api/state')[1]['setup']['platform'] == 'xbox'

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+<style>
+ .sky{fill:#10151c}.sun{fill:#e8552b}.far{fill:#18202a}.near{fill:#0e1319}.road{fill:#0a0d11}.line{fill:#c9a24a}.car{fill:#06080b}.glass{fill:#1b2733}
+ @media (prefers-color-scheme: light){.sky{fill:#f1e7d6}.sun{fill:#d9482a}.far{fill:#d8c8ae}.near{fill:#b9a68a}.road{fill:#3a3631}.line{fill:#efe2c4}.car{fill:#1b1916}.glass{fill:#93a6b4}}
+</style>
+<rect class="sky" width="1600" height="1000"/>
+<circle class="sun" cx="1180" cy="520" r="210"/>
+<path class="far" d="M0 640 L220 470 L430 600 L640 430 L900 610 L1110 500 L1360 640 L1600 520 V760 H0Z"/>
+<path class="near" d="M0 720 L300 590 L560 700 L860 560 L1180 700 L1450 610 L1600 680 V800 H0Z"/>
+<rect class="road" y="790" width="1600" height="210"/>
+<rect class="line" x="80" y="905" width="220" height="12"/><rect class="line" x="460" y="905" width="220" height="12"/>
+<rect class="line" x="840" y="905" width="220" height="12"/><rect class="line" x="1220" y="905" width="220" height="12"/>
+<path class="car" d="M360 860 L372 826 Q388 806 430 800 L520 796 Q560 742 640 730 L860 726 Q936 730 980 790 L1090 800 Q1130 806 1140 840 L1146 866 Q1146 880 1132 880 L1090 880 A52 52 0 0 0 986 880 L534 880 A52 52 0 0 0 430 880 L374 880 Q360 880 360 866Z"/>
+<path class="glass" d="M580 790 Q608 752 660 746 L760 744 L760 790Z M786 744 L860 744 Q912 750 944 790 L786 790Z"/>
+<circle class="car" cx="482" cy="880" r="58"/><circle class="car" cx="1038" cy="880" r="58"/>
+<circle class="far" cx="482" cy="880" r="28"/><circle class="far" cx="1038" cy="880" r="28"/>
+</svg>

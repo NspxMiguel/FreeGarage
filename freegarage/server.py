@@ -82,7 +82,7 @@ class App:
     def state(self):
         s = self.store.settings()
         return {'version': freegarage.__version__, 'attribution': ATTRIBUTION, 'modified': MODIFIED,
-                'consent': s.get('consent'), 'saves': self.store.names(), 'allowedHosts': sorted(netguard.ALLOWED_HOSTS),
+                'consent': s.get('consent'), 'setup': s.get('setup'), 'saves': self.store.names(), 'allowedHosts': sorted(netguard.ALLOWED_HOSTS),
                 'ps5Transfer': False}
 
     def consent(self, body):
@@ -97,6 +97,32 @@ class App:
         s['consent'] = c
         self.store.set_settings(s)
         return c
+
+    def setup(self, body):
+        """The first-run wizard: which console, GarlicSaves yes/no (normal PS5 only), the console's LAN address (unlocked PS5)."""
+        platform = body.get('platform')
+        if platform not in ('ps5', 'ps5-unlocked', 'xbox'):
+            raise ApiError(400, 'bad_platform')
+        s = self.store.settings()
+        if platform == 'ps5':
+            if not isinstance(body.get('garlic'), bool):
+                raise ApiError(400, 'garlic_answer_needed')
+            consent = {'mode': 'garlic', 'agree': True} if body['garlic'] else {'mode': 'later', 'agree': False}
+        elif platform == 'ps5-unlocked':
+            consent = {'mode': 'own', 'agree': False}
+        else:
+            consent = {'mode': 'later', 'agree': False}
+        ip = body.get('consoleIp') or None
+        if ip is not None:
+            parts = str(ip).split('.')
+            ok = len(parts) == 4 and all(x.isdigit() and 0 <= int(x) <= 255 for x in parts)
+            a, b = (int(parts[0]), int(parts[1])) if ok else (0, 0)
+            if not (ok and (a == 10 or (a == 192 and b == 168) or (a == 172 and 16 <= b <= 31))):
+                raise ApiError(400, 'console_ip_must_be_on_your_home_network')   # never an internet address
+        s['consent'] = consent
+        s['setup'] = {'platform': platform, 'consoleIp': ip, 'experimental': bool(body.get('experimental')), 'done': True}
+        self.store.set_settings(s)
+        return {'consent': consent, 'setup': s['setup']}
 
     def demo(self):
         with self.lock:
@@ -113,7 +139,7 @@ class App:
             try:
                 new, log = savedit.apply(old, edits)
             except savedit.SaveError as e:
-                raise ApiError(422, str(e) or 'refused') from e
+                raise ApiError(422, str(e) or 'refused', getattr(e, 'detail', '') or '') from e
             if new == old:
                 raise ApiError(422, 'no_change')
             bid = self.store.write_edit(name, new, check_save)
@@ -223,6 +249,8 @@ def make_handler(app):
             path = unquote(u.path)
             if path == '/api/consent':
                 return self._json(app.consent(json.loads(self._body(4096) or b'{}')))
+            if path == '/api/setup':
+                return self._json(app.setup(json.loads(self._body(4096) or b'{}')))
             if path == '/api/demo':
                 return self._json({'name': app.demo()})
             if path == '/api/saves':

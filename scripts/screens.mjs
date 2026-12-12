@@ -19,6 +19,7 @@ async function startServer() {          // a fresh data folder each time, so eve
   return srv;
 }
 
+const fixture = (await Bun.$`${py} ${join(root, 'scripts/garage_fixture.py')}`.quiet()).stdout.toString();
 const browser = await webkit.launch();
 async function run(tag, scheme, ctxOpts) {
   const srv = await startServer();
@@ -27,24 +28,29 @@ async function run(tag, scheme, ctxOpts) {
   const errors = []; page.on('pageerror', e => errors.push(String(e))); // Playwright injects a <style> for each screenshot, which our strict CSP refuses; that message is not an app error.
   page.on('console', m => m.type() === 'error' && !/Refused to apply a stylesheet/.test(m.text()) && errors.push(m.text()));
   const ext = [];  page.on('request', r => { const u = new URL(r.url()); if (u.hostname !== '127.0.0.1') ext.push(r.url()); });
-  await page.goto(base + '/'); await page.waitForSelector('.modal .sheet');
-  await page.waitForTimeout(700);
-  await page.screenshot({ path: `${out}/${tag}-1-first-run.png` });
-  await page.getByRole('button', { name: 'Decide later' }).click(); await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/${tag}-2-home.png` });
+  await page.goto(base + '/'); await page.waitForSelector('.wizard .sheet');
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${out}/${tag}-1-setup-console.png` });
+  await page.getByRole('button', { name: /PS5, regular/ }).click(); await page.waitForTimeout(900);
+  await page.screenshot({ path: `${out}/${tag}-2-setup-garlic.png` });
+  await page.getByRole('button', { name: 'Agree' }).click(); await page.waitForTimeout(900);
+  await page.screenshot({ path: `${out}/${tag}-3-setup-safety.png` });
+  await page.getByRole('button', { name: 'Continue' }).click(); await page.waitForTimeout(900);
+  await page.getByRole('button', { name: 'Finish setup' }).click(); await page.waitForSelector('.wizard', { state: 'hidden' }); await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/${tag}-4-home.png` });
   await page.getByRole('button', { name: 'Try the demo save' }).click(); await page.waitForSelector('.money-row'); await page.waitForTimeout(600);
-  await page.screenshot({ path: `${out}/${tag}-3-money.png` });
   const input = page.locator('input[type=number]').first();
   await input.fill('15000'); await input.dispatchEvent('input'); await page.waitForSelector('.bar:not([hidden])'); await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/${tag}-4-money-pending.png` });
-  await page.getByRole('button', { name: 'Save changes' }).click(); await page.waitForSelector('.toast.ok'); await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/${tag}-5-money-saved.png` });
-  await page.locator('#nav button', { hasText: 'Features' }).click(); await page.waitForSelector('.list li'); await page.waitForTimeout(400);
-  await page.screenshot({ path: `${out}/${tag}-5b-features.png` });
+  await page.screenshot({ path: `${out}/${tag}-5-money.png` });
+  await page.getByRole('button', { name: 'Save changes' }).click(); await page.waitForSelector('.toast.ok'); await page.waitForTimeout(3800);
+  await page.route('**/feature/garage', r => r.fulfill({ contentType: 'application/json', body: fixture }));   // made-up cars: the demo save has no garage
+  await page.locator('#nav button', { hasText: 'Garage' }).click(); await page.waitForSelector('.car'); await page.waitForTimeout(500);
+  await page.locator('.car .btn', { hasText: 'Edit' }).first().click(); await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/${tag}-6-garage.png` });
   await page.locator('#nav button', { hasText: 'Backups' }).click(); await page.waitForSelector('.list li'); await page.waitForTimeout(400);
-  await page.screenshot({ path: `${out}/${tag}-6-backups.png` });
+  await page.screenshot({ path: `${out}/${tag}-7-backups.png` });
   await page.locator('#nav button', { hasText: 'Privacy' }).click(); await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/${tag}-7-privacy.png` });
+  await page.screenshot({ path: `${out}/${tag}-8-privacy.png` });
   console.log(tag, 'page errors:', errors.length ? errors : 'none', '| requests outside 127.0.0.1:', ext.length ? ext : 'none');
   await ctx.close(); srv.kill(); await Bun.sleep(300);
 }

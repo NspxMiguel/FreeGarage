@@ -7,14 +7,15 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 **This is a modified version of Save Garage, not the official one.** It is not made, checked or supported by NotHGM. For
 the official app, use the link above. See `NOTICE` for the licence terms that apply (GNU GPL v3 plus the additional terms).
 
-![First run](docs/screens/desktop-light-1-first-run.png)
-![Money](docs/screens/desktop-dark-4-money-pending.png)
+![First run](docs/screens/desktop-light-1-setup-console.png)
+![Garage (made-up cars)](docs/screens/desktop-dark-6-garage.png)
+![Money](docs/screens/desktop-dark-5-money.png)
 
 ## Status: early (0.1)
 
 | Works and is tested | Present but only checked on empty or made-up saves | Not built yet |
 | --- | --- | --- |
-| Open a decrypted save, edit cash and bank (cut back to the game's own limits), automatic backup, restore, read-back check | The Save Garage engine parts for garage, items, outfits, barber, looks, levels, model glitches (see the Features page; each says if it fits your save) | Getting a save off a PS5 (GarlicSaves client, own-console worker), Xbox, share codes, teleport, the 100% helpers' page, car pictures |
+| Setup wizard (PS5 regular, PS5 unlocked, Xbox), open a decrypted save, edit cash and bank (cut back to the game's own limits), automatic backup, restore, read-back check | The whole Garage page (cars, plates, parts, condition, owner, tracker, add a car, properties; screenshots use made-up cars) and the engine parts for items, outfits, barber, looks, levels, model glitches (see the Features page; each says if it fits your save) | Getting a save off a PS5 (GarlicSaves client, own-console worker), Xbox, share codes, teleport, the 100% helpers' page, car pictures |
 
 "Experimental" is the original author's label: those parts were written without a console to test on. Nothing but money
 has been run against a real save by this project yet.
