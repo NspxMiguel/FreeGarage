@@ -40,3 +40,10 @@ All 572 are the SSH control channel used to run the test. There is no other pack
 - This proves the current build (no GarlicSaves client yet, so no allowed host to see). When that client exists, the same
   run must show only `garlicsaves.com` in Agree mode and nothing in "own PS5" mode.
 - Linux guest, not Windows: the Windows run is still to do.
+
+## Recheck on the Mac, commit `16714c3` (all pages in)
+
+`scripts/e2e_flow.py` passed again against the current build. While it ran, the server process (`lsof -a -p <pid> -i`) held
+exactly one socket: `localhost:8793 (LISTEN)`. The page screenshots (`scripts/pages.mjs`, `scripts/screens.mjs`) also log every
+browser request, and none left 127.0.0.1. This is a local check, not a packet capture; the capture above is the one made on the
+isolated switch. The Windows run is still to do.
