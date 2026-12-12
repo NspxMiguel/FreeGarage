@@ -1,34 +1,65 @@
 # FreeGarage
 
-A small, local-only save editor core for GTA VI story saves. Early work in progress: there is no app window yet, only the
-editing engine and its tests.
+A local-only save editor for GTA VI story saves, with a Liquid Glass web page that runs on your own computer.
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 **This is a modified version of Save Garage, not the official one.** It is not made, checked or supported by NotHGM. For
 the official app, use the link above. See `NOTICE` for the licence terms that apply (GNU GPL v3 plus the additional terms).
 
-## What is different
+![First run](docs/screens/desktop-light-1-first-run.png)
+![Money](docs/screens/desktop-dark-4-money-pending.png)
 
-- `core/` is the save-editing engine taken from Save Garage at commit `e6cd34b` (tag `base-e6cd34b` in the audit fork), with
-  nothing else: no web server, no updater, no relay, no pool, no queue, no telemetry, no bundled game artwork.
-- It cannot reach the network or start another program. `tests/test_core_has_no_network.py` reads every module's imports
-  and fails if one names a socket, HTTP, process or native-code module.
-- Everything runs on your own computer. The one outside service a PS5 save needs (decryption by GarlicSaves) is not part
-  of this repository yet; when it is added it will be the only network address, behind an allow-list.
+## Status: early (0.1)
 
-## Run the tests
+| Works and is tested | Present but only checked on empty or made-up saves | Not built yet |
+| --- | --- | --- |
+| Open a decrypted save, edit cash and bank (cut back to the game's own limits), automatic backup, restore, read-back check | The Save Garage engine parts for garage, items, outfits, barber, looks, levels, model glitches (see the Features page; each says if it fits your save) | Getting a save off a PS5 (GarlicSaves client, own-console worker), Xbox, share codes, teleport, the 100% helpers' page, car pictures |
+
+"Experimental" is the original author's label: those parts were written without a console to test on. Nothing but money
+has been run against a real save by this project yet.
+
+## Run it
+
+You need Python 3.10 or newer. No other packages, no install step, nothing is downloaded.
+
+```
+python3 -m freegarage          # macOS and Linux
+py -m freegarage               # Windows
+```
+
+It prints an address like `http://127.0.0.1:8765/` and opens it. Press Ctrl+C to stop. `--port`, `--home` (data folder,
+default `~/.freegarage`) and `--no-open` are available. Try the "demo save" button first: it is made up, not from the game.
+
+## What stays on your computer
+
+- The server listens on `127.0.0.1` only and refuses any request whose Host or Origin is not itself.
+- No telemetry, no updater, no relay, no third-party script, font or image. The page's policy is `default-src 'self'`.
+- Your saves and backups live in the data folder. Backups are timestamped, never overwritten and never deleted by the app.
+- Every write backs up the original first, refuses to write if the backup fails, re-reads the written file, and puts the
+  old one back if it does not check out. Restoring also makes a backup of what you had.
+- The one outside address FreeGarage may ever contact is `garlicsaves.com`, only if you pick GarlicSaves in the first-run
+  box and press Agree. That client is not written yet, so right now nothing makes any connection. The rule lives in
+  `freegarage/netguard.py` and is tested; `tests/test_core_has_no_network.py` fails if any module imports socket, HTTP
+  client or process code.
+
+## Tests and screenshots
 
 ```
 python3 -m venv .venv && .venv/bin/python -m pip install pytest
 .venv/bin/python -m pytest tests -q
+bun scripts/screens.mjs        # needs a Playwright install, writes docs/screens/
 ```
 
 `docs/removed-tests.md` lists the upstream tests left out because they tested the old web page.
 
-## Back up first
+## What this does not do
 
-Always keep a copy of the original save before editing. A wrongly edited save can be refused by the game.
+- It does not bundle game artwork. The original ships Rockstar/Take-Two pictures that are not under the GPL; they are left
+  out here.
+- It does not encrypt or decrypt PS5 saves. A PS5 save is bound to your console and account; something else has to
+  decrypt it first.
+- Editing a save can make the game refuse it. Keep the backups.
 
 ## Licence
 
