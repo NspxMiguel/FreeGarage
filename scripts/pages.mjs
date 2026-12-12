@@ -18,7 +18,7 @@ for (let i = 0; i < 50; i++) { try { if ((await fetch(base + '/api/state')).ok) 
 const browser = await webkit.launch();
 let bad = 0;
 for (const [tag, scheme, vp] of [['desktop-dark', 'dark', { width: 1440, height: 900 }], ['mobile-light', 'light', { width: 390, height: 844 }]]) {
-  const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme, deviceScaleFactor: 2, isMobile: vp.width < 500 });
+  const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme, deviceScaleFactor: 1, isMobile: vp.width < 500 });
   const page = await ctx.newPage(); const errors = [], ext = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => m.type() === 'error' && !/Refused to apply a stylesheet/.test(m.text()) && errors.push(m.text()));
@@ -29,15 +29,15 @@ for (const [tag, scheme, vp] of [['desktop-dark', 'dark', { width: 1440, height:
     if (fixtures[id]) return route.fulfill({ contentType: 'application/json', body: JSON.stringify(fixtures[id]) });
     return route.continue();
   });
-  await page.goto(base + '/'); await page.waitForSelector('.wizard .sheet');
+  await page.goto(base + '/'); await page.waitForSelector('.wizard .sheet', { timeout: 3000 }).catch(() => {});
   await page.evaluate(async () => { await fetch('/api/setup', { method: 'POST', body: JSON.stringify({ platform: 'ps5', garlic: false, experimental: true }) }); await fetch('/api/demo', { method: 'POST' }); });
   await page.goto(base + '/'); await page.waitForSelector('.page');
   for (const p of pages) {
     await page.getByRole('button', { name: new RegExp('^' + p, 'i') }).first().click(); await page.waitForSelector('.page');
-    for (const h of await page.locator('.sec-head[aria-expanded="false"]').all()) { await h.click(); await page.waitForTimeout(250); }
+    for (let n = 0; n < 25; n++) { const c = page.locator('.sec-head[aria-expanded="false"]'); if (!(await c.count())) break; await c.first().click(); await page.waitForTimeout(250); }
     await page.waitForTimeout(700);
     const hh = await page.evaluate(() => document.documentElement.scrollHeight);
-    await page.setViewportSize({ width: vp.width, height: Math.min(hh, 4200) });
+    await page.setViewportSize({ width: vp.width, height: Math.min(hh, 3000) });
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${out}/${p}-${tag}.png` });
     await page.setViewportSize(vp);

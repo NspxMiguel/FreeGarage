@@ -94,7 +94,7 @@ const kit = {
       const one = !Array.isArray(load);
       try {
         const out = draw(one ? data[0] : data, { refresh: fill });
-        body.replaceChildren(...[].concat(out));
+        body.replaceChildren(...[].concat(out).flat(Infinity).filter(x => x != null && x !== false));
       } catch (e) { body.replaceChildren(kit.note('This part could not be shown for this save (' + (e.message || e) + ').')); }
     };
     const toggle = () => {
