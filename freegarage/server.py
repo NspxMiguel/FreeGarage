@@ -44,6 +44,31 @@ def overview(b):
     return {'size': len(b), 'money': items}
 
 
+# The engine parts the page can read, in the order the owner asked for them. Each module has read(bytes) -> dict.
+FEATURES = (('garage', 'Garage and cars'), ('items', 'Items and gear'), ('consumables', 'Consumables'),
+            ('outfits', 'Outfits and wardrobe'), ('barber', 'Barber and hair'), ('nails', 'Nail salon'),
+            ('tattoos', 'Tattoos'), ('charlooks', 'Character looks'), ('levels', 'Levels and body'),
+            ('mmchar', 'Character model glitches'))
+EXPERIMENTAL_NOTE = 'Experimental: made by the original author without a console to test on. Keep the backup.'
+
+
+def feature_summary(b):
+    """One row per part: can it read this save, and under which risk label. Never raises."""
+    out = []
+    for fid, title in FEATURES:
+        row = {'id': fid, 'title': title, 'status': 'ready', 'risk': None, 'problem': None}
+        try:
+            r = __import__(fid).read(b)
+            row['risk'] = r.get('risk') or 'experimental'
+            if r.get('problem'):
+                row['status'], row['problem'] = 'needs_full_save', r['problem']
+        except Exception as e:
+            row['status'], row['problem'] = 'needs_full_save', getattr(e, 'code', None) or str(e)[:80] or type(e).__name__
+            row['risk'] = 'experimental'
+        out.append(row)
+    return out
+
+
 def check_save(b):
     """Used after a write: the file must still parse with the editor's own reader."""
     money.scan(b)
@@ -164,11 +189,23 @@ def make_handler(app):
                 name, what = m.groups()
                 if what == 'overview':
                     return self._json(overview(app.store.read(name)))
+                if what == 'features':
+                    return self._json({'note': EXPERIMENTAL_NOTE, 'features': feature_summary(app.store.read(name))})
                 if what == 'backups':
                     return self._json({'backups': app.store.list_backups(name)})
                 if what == 'download':
                     return self._send(200, app.store.read(name), 'application/octet-stream',
                                       [('Content-Disposition', 'attachment; filename="%s"' % name)])
+            m = re.match(r'/api/saves/([^/]+)/feature/([a-z]+)\Z', path)
+            if m:
+                name, fid = m.groups()
+                if fid not in dict(FEATURES):
+                    raise ApiError(404, 'not_found')
+                try:
+                    data = __import__(fid).read(app.store.read(name))
+                except Exception as e:
+                    raise ApiError(422, 'needs_full_save', getattr(e, 'code', None) or str(e)[:120]) from e
+                return self._send(200, json.dumps(data, default=str).encode(), 'application/json')
             if path.startswith('/api/'):
                 raise ApiError(404, 'not_found')
             rel = 'index.html' if path in ('', '/') else path.lstrip('/')

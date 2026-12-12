@@ -145,3 +145,21 @@ def test_only_garlicsaves_is_ever_allowed_and_only_after_agreeing(app):
     assert call(app, 'POST', '/api/consent', {'mode': 'garlic', 'agree': True})[0] == 200
     assert call(app, 'GET', '/api/state')[1]['consent'] == yes
     assert call(app, 'POST', '/api/consent', {'mode': 'own'})[1] == {'mode': 'own', 'agree': False}
+
+
+def test_features_are_listed_honestly_for_a_money_only_save(app):
+    call(app, 'POST', '/api/demo')
+    st, res = call(app, 'GET', '/api/saves/demo-save/features')
+    assert st == 200 and 'Experimental' in res['note']
+    ids = [f['id'] for f in res['features']]
+    assert ids[0] == 'garage' and 'charlooks' in ids and 'mmchar' in ids
+    assert all(f['status'] in ('ready', 'needs_full_save') for f in res['features'])
+    assert next(f for f in res['features'] if f['id'] == 'garage')['status'] == 'needs_full_save'
+
+
+def test_unknown_feature_is_404_and_no_module_name_is_taken_from_the_page(app):
+    call(app, 'POST', '/api/demo')
+    for f in ('os', 'socket', '..', 'garage.py', 'money'):
+        assert call(app, 'GET', '/api/saves/demo-save/feature/' + f)[0] == 404, f
+    st, g = call(app, 'GET', '/api/saves/demo-save/feature/garage')
+    assert st == 200 and g['problem'] == 'garage_layout'      # read, but it says this save has no garage

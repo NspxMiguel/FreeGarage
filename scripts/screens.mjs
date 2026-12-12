@@ -39,6 +39,8 @@ async function run(tag, scheme, ctxOpts) {
   await page.screenshot({ path: `${out}/${tag}-4-money-pending.png` });
   await page.getByRole('button', { name: 'Save changes' }).click(); await page.waitForSelector('.toast.ok'); await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${tag}-5-money-saved.png` });
+  await page.locator('#nav button', { hasText: 'Features' }).click(); await page.waitForSelector('.list li'); await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/${tag}-5b-features.png` });
   await page.locator('#nav button', { hasText: 'Backups' }).click(); await page.waitForSelector('.list li'); await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/${tag}-6-backups.png` });
   await page.locator('#nav button', { hasText: 'Privacy' }).click(); await page.waitForTimeout(500);

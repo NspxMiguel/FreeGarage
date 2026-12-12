@@ -24,6 +24,7 @@ const ICONS = {
   home: 'M3 11l9-8 9 8M5 10v10h14V10',
   money: 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM6 12h.01M18 12h.01',
   backups: 'M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2',
+  features: 'M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z',
   privacy: 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2 2 4-4',
 };
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -44,10 +45,10 @@ async function api(path, opts = {}) {
 }
 function toast(msg, kind) {
   const t = h('div', { class: 'toast ' + (kind || '') }, msg); $('#toasts').append(t);
-  setTimeout(() => t.remove(), 5200);
+  setTimeout(() => t.remove(), 3500);
 }
 
-const NAV = [['home', 'Home'], ['money', 'Money'], ['backups', 'Backups'], ['privacy', 'Privacy']];
+const NAV = [['home', 'Home'], ['money', 'Money'], ['features', 'Features'], ['backups', 'Backups'], ['privacy', 'Privacy']];
 function renderNav() {
   const ul = $('#nav'); ul.replaceChildren();
   for (const [id, label] of NAV) {
@@ -162,6 +163,21 @@ function viewBackups() {
   return h('section', { class: 'page' }, h('div', { class: 'eyebrow' }, state.current), h('h1', {}, 'Undo anything'), h('p', { class: 'lede' }, 'Every change can be taken back.'), host);
 }
 
+function viewFeatures() {
+  if (!state.current) return noSave();
+  const host = h('div', { class: 'glass card' }, h('p', { class: 'muted' }, 'Reading your save…'));
+  api('/api/saves/' + encodeURIComponent(state.current) + '/features').then(r => {
+    const ready = r.features.filter(f => f.status === 'ready').length;
+    host.replaceChildren(h('h2', {}, ready + ' of ' + r.features.length + ' parts can read this save'),
+      h('p', { class: 'note' }, h('b', {}, 'Heads up. '), r.note),
+      h('ul', { class: 'list' }, r.features.map(f => h('li', {},
+        h('div', {}, h('div', {}, f.title), h('div', { class: 'muted small' }, f.status === 'ready' ? 'Readable. This demo is only a money skeleton, so a real save is needed to judge it.' : 'This save does not have what this part needs (' + f.problem + ').')),
+        h('div', { class: 'row' }, h('span', { class: 'tag warn' }, f.risk || 'experimental'), h('span', { class: 'tag' }, f.status === 'ready' ? 'ready' : 'needs a full save'))))));
+  }).catch(e => host.replaceChildren(h('p', {}, say(e))));
+  return h('section', { class: 'page' }, h('div', { class: 'eyebrow' }, state.current), h('h1', {}, 'Everything else'),
+    h('p', { class: 'lede' }, 'Garage, wardrobe, looks and more. Each part says if it fits your save and how risky it is.'), host);
+}
+
 function viewPrivacy() {
   const c = state.info.consent;
   const mode = !c ? 'Not chosen yet' : c.mode === 'garlic' ? 'GarlicSaves, agreed' : c.mode === 'own' ? 'My own unlocked PS5' : 'Decide later';
@@ -178,7 +194,7 @@ function viewPrivacy() {
 function viewSoon() { return noSave(); }
 function render() {
   const v = $('#view'); v.replaceChildren();
-  v.append(({ home: viewHome, money: viewMoney, backups: viewBackups, privacy: viewPrivacy }[state.view] || viewHome)());
+  v.append(({ home: viewHome, money: viewMoney, features: viewFeatures, backups: viewBackups, privacy: viewPrivacy }[state.view] || viewHome)());
 }
 
 function askConsent() {
