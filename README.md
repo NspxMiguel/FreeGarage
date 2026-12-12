@@ -7,18 +7,25 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 **This is a modified version of Save Garage, not the official one.** It is not made, checked or supported by NotHGM. For
 the official app, use the link above. See `NOTICE` for the licence terms that apply (GNU GPL v3 plus the additional terms).
 
-![First run](docs/screens/desktop-light-1-setup-console.png)
-![Garage (made-up cars)](docs/screens/desktop-dark-6-garage.png)
-![Money](docs/screens/desktop-dark-5-money.png)
-
-## Status: early (0.1)
-
-| Works and is tested | Present but only checked on empty or made-up saves | Not built yet |
+| First run | Money | Garage |
 | --- | --- | --- |
-| Setup wizard (PS5 regular, PS5 unlocked, Xbox), open a decrypted save, edit cash and bank (cut back to the game's own limits), automatic backup, restore, read-back check | The whole Garage page (cars, plates, parts, condition, owner, tracker, add a car, properties; screenshots use made-up cars) and the engine parts for items, outfits, barber, looks, levels, model glitches (see the Features page; each says if it fits your save) | Getting a save off a PS5 (GarlicSaves client, own-console worker), Xbox, share codes, teleport, the 100% helpers' page, car pictures |
+| ![First run](docs/screens/desktop-dark-1-setup-console.png) | ![Money](docs/screens/desktop-dark-5-money.png) | ![Garage, made-up cars](docs/screens/garage-desktop-dark.png) |
 
-"Experimental" is the original author's label: those parts were written without a console to test on. Nothing but money
-has been run against a real save by this project yet.
+| Wardrobe | Gear | Progress | Share |
+| --- | --- | --- | --- |
+| ![Wardrobe](docs/screens/wardrobe-desktop-dark.png) | ![Gear](docs/screens/gear-desktop-dark.png) | ![Progress](docs/screens/progress-desktop-dark.png) | ![Share](docs/screens/share-desktop-dark.png) |
+
+The Garage, Wardrobe, Gear, Progress and Share screenshots are made with made-up data shaped like what the engine reads from a
+full save (`scripts/page_fixtures.py`). No real GTA VI save was available to this project.
+
+## What is in it
+
+- **Home, Money, Settings:** setup wizard, open a decrypted save, cash and bank, automatic backups and restore.
+- **Garage:** cars, plates, upgrades, condition, owner, tracker and red-tag removal, add, remove, replace, move, renumber, garages you do not own.
+- **Wardrobe:** saved outfits, barber, nail salon, tattoos, story hairstyles, other characters' looks and body sliders, model swap.
+- **Gear:** consumables, guns, finishes, extra parts and standout weapons, missing ammo, an item catalogue, inventory repair.
+- **Progress:** the 100% checklist and every completion part, health, armour, time, levels and capacity, fog, radio, contacts, news, where you load in, story fixes.
+- **Share:** vehicle share codes and `.sgvehicle.json` files, out and in.
 
 ## Run it
 
@@ -60,6 +67,7 @@ bun scripts/screens.mjs        # needs a Playwright install, writes docs/screens
   out here.
 - It does not encrypt or decrypt PS5 saves. A PS5 save is bound to your console and account; something else has to
   decrypt it first.
+- Teleport has no ground map here, so it cannot check that a spot is on solid ground.
 - Editing a save can make the game refuse it. Keep the backups.
 
 ## Licence
