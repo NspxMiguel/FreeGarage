@@ -5,7 +5,7 @@ Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). This is 
 import pathlib
 import sys
 
-__version__ = '0.1.0.dev0'
+__version__ = '0.1.0'
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CORE = ROOT / 'core'
 if str(CORE) not in sys.path:             # the engine modules in core/ import each other by bare name
