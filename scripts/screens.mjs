@@ -47,10 +47,8 @@ async function run(tag, scheme, ctxOpts) {
   await page.locator('#nav button', { hasText: 'Garage' }).click(); await page.waitForSelector('.rows li'); await page.waitForTimeout(500);
   await page.locator('.rows li .btn', { hasText: 'Edit' }).first().click(); await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/${tag}-6-garage.png` });
-  await page.locator('#nav button', { hasText: 'Backups' }).click(); await page.waitForSelector('.rows li'); await page.waitForTimeout(400);
-  await page.screenshot({ path: `${out}/${tag}-7-backups.png` });
-  await page.locator('#nav button', { hasText: 'Privacy' }).click(); await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/${tag}-8-privacy.png` });
+  await page.locator('#nav button', { hasText: 'Settings' }).click(); await page.waitForTimeout(600);
+  await page.screenshot({ path: `${out}/${tag}-7-settings.png` });
   console.log(tag, 'page errors:', errors.length ? errors : 'none', '| requests outside 127.0.0.1:', ext.length ? ext : 'none');
   await ctx.close(); srv.kill(); await Bun.sleep(300);
 }

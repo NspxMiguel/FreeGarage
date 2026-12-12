@@ -35,7 +35,7 @@ ul { list-style: none; }
 .wordmark { font-weight: 800; letter-spacing: -.02em; font-size: 17px; }
 .local { font-size: 13px; color: var(--t4); }
 main { max-width: 720px; margin: 0 auto; padding: 26px 20px 260px; outline: none; }
-.page { animation: in var(--d3) var(--ease) both; }
+.page { animation: in var(--d3) var(--ease) backwards; }   /* backwards, not both: a kept transform would make the fixed Save bar position itself inside the page */
 @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 h1 { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
@@ -138,3 +138,34 @@ input[type=number], .money { font-family: ui-monospace, "SF Mono", Menlo, Consol
 .settings-block h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 6px; }
 .fields .small-in { width: 100%; }
 textarea.code { font-family: var(--mono, ui-monospace, monospace); font-size: 13px; word-break: break-all; }
+
+/* Desktop: a real window, not a phone. Side menu on the left, wide content in columns. Under 1000px the phone layout above stays. */
+@media (min-width: 1000px) {
+  :root { --side: 248px; }
+  .top { position: fixed; left: 0; top: 0; width: var(--side); max-width: none; margin: 0; padding: 28px 28px 0; flex-direction: column; gap: 4px; z-index: 11; }
+  .wordmark { font-size: 20px; }
+  .tabs { left: 0; top: 0; bottom: 0; transform: none; width: var(--side); max-width: none; border-radius: 0; border-width: 0 1px 0 0; box-shadow: none; padding: 92px 14px 120px; background: var(--s1); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #nav { flex-direction: column; gap: 2px; overflow: visible; }
+  #nav button { flex-direction: row; justify-content: flex-start; gap: 14px; width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 12px; font-size: 15px; }
+  #nav button svg { width: 20px; height: 20px; }
+  main { max-width: none; margin: 0 0 0 var(--side); padding: 44px 56px 140px; }
+  .page { max-width: 1280px; }
+  .lede { max-width: 64ch; margin-bottom: 36px; }
+  /* sections sit side by side; a tall one no longer pushes the rest down */
+  .page > .sec, .page > div > .sec { min-width: 0; }
+  .page { column-count: 2; column-gap: 64px; }
+  .page > h1, .page > .lede, .page > .label, .page > .note, .page > .bar, .page > p, .page > .switch, .page > div { column-span: all; }
+  .page > .sec { break-inside: avoid; }
+  .page > div.col { column-span: none; break-inside: avoid; }
+  .scroll360 { max-height: 520px; }
+  .rows:has(> li:nth-child(13)):not(.scroll360) { column-count: 2; column-gap: 64px; }
+  .rows:has(> li:nth-child(13)):not(.scroll360) > li { break-inside: avoid; }
+  .bar { --w: min(760px, calc(100vw - var(--side) - 48px)); width: var(--w); left: calc(var(--side) + (100vw - var(--side) - var(--w)) / 2); right: auto; margin: 0; bottom: 24px; }
+  #toasts { left: auto; right: 28px; bottom: auto; top: 24px; transform: none; }
+  .legal { position: fixed; left: 0; bottom: 0; width: var(--side); margin: 0; padding: 0 28px 24px; justify-content: start; text-align: left; z-index: 11; }
+  .legal #version { order: -1; }
+}
+@media (min-width: 1700px) { .page { column-count: 3; } }
+
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

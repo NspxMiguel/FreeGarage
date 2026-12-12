@@ -85,7 +85,7 @@ function wizard() {
   const finish = async () => {
     try {
       await post('/api/setup', { platform: a.platform, garlic: a.platform === 'ps5' ? a.garlic : undefined, consoleIp: a.platform === 'ps5-unlocked' && a.consoleIp ? a.consoleIp : undefined, experimental: a.experimental });
-      state.info = await api('/api/state'); state.exp = a.experimental; close(); render(); toast('Setup saved. You can run it again from Privacy.', 'ok');
+      state.info = await api('/api/state'); state.exp = a.experimental; close(); render(); toast('Setup saved. You can run it again from Settings.', 'ok');
     } catch (e) { toast(say(e), 'err'); }
   };
   const frame = (n, total, title, ...body) => {
@@ -167,7 +167,7 @@ function viewMoney() {
     try { const r = await post('/api/saves/' + enc(state.current) + '/apply', { edits: { money: [...state.edits.values()] } }); state.overview = r.overview; state.edits.clear(); render(); toast('Saved. Backup ' + r.backup + ' is in Backups.', 'ok'); }
     catch (e) { toast(say(e), 'err'); }
   }
-  const person = who => h('div', {}, h('div', { class: 'label' }, who),
+  const person = who => h('div', { class: 'col' }, h('div', { class: 'label' }, who),
     state.overview.money.filter(x => x.who === who && (x.kind === 'cash' || x.kind === 'bank')).map(item => {
       const key = item.inv + ':' + item.idx, pending = state.edits.get(key);
       const input = h('input', { type: 'number', min: '0', max: item.max || null, step: '100', value: pending ? pending.newValue : item.value, 'aria-label': who + ' ' + item.kind,
