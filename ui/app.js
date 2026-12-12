@@ -185,7 +185,8 @@ function viewMoney() {
 /* ---------- garage: every function the original's Garage has ---------- */
 const emptyPend = () => ({ add: [], remove: new Set(), plates: new Map(), upg: new Map(), cond: new Map(), owner: new Map(), untrack: new Set(), untag: false, give: new Set() });
 const vkey = v => v.key || ('guid:' + v.guid);
-function pendCount(p) { return p.add.length + p.remove.size + p.plates.size + p.upg.size + p.cond.size + p.owner.size + p.untrack.size + (p.untag ? 1 : 0) + p.give.size; }
+function kitGarage() { return [...kit.stage.keys()].filter(k => k.startsWith('garage.')); }
+function pendCount(p) { return kitGarage().length + p.add.length + p.remove.size + p.plates.size + p.upg.size + p.cond.size + p.owner.size + p.untrack.size + (p.untag ? 1 : 0) + p.give.size; }
 function buildChoice(p) {
   const c = { experimental: state.exp };
   if (p.add.length) c.add = p.add.map(a => ({ model: a.model, record: 'auto', ...(a.spot ? { spot: a.spot } : {}), ...(a.plate ? { plate: a.plate } : {}), ...(a.police ? { police: true } : {}) }));
@@ -267,13 +268,14 @@ function garageBody() {
   const props = g.properties.filter(x => !x.owned && (state.exp || !x.experimental) && x.garages.length);
   if (props.length) wrap.append(h('div', { class: 'label' }, 'Garages you do not own'), h('ul', { class: 'rows' }, props.map(x => h('li', {}, h('span', {}, x.label, ' ', h('span', { class: 'sub' }, x.garages.length + ' garage' + (x.garages.length > 1 ? 's' : ''))),
     h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: p.give.has(x.id) ? true : null, onchange: ev => { ev.target.checked ? p.give.add(x.id) : p.give.delete(x.id); repaintCount(); } }), 'Give')))));
+  if (PAGES.garageExtra) wrap.append(...[].concat(PAGES.garageExtra(g, { repaint, repaintCount: () => repaintCount() }) || []));
   const bar = h('div', { class: 'glass bar', id: 'gbar' });
   function repaintCount() { const n = pendCount(p); bar.hidden = !n; bar.replaceChildren(h('span', {}, n + ' change' + (n === 1 ? '' : 's') + ' ready'),
-    h('div', { class: 'act' }, h('button', { class: 'btn quiet', type: 'button', onclick: () => { state.pend = emptyPend(); state.open = null; repaint(); } }, 'Discard'), h('button', { class: 'btn primary', type: 'button', onclick: saveGarage }, 'Save'))); }
+    h('div', { class: 'act' }, h('button', { class: 'btn quiet', type: 'button', onclick: () => { state.pend = emptyPend(); state.open = null; kitGarage().forEach(k => kit.stage.delete(k)); repaint(); } }, 'Discard'), h('button', { class: 'btn primary', type: 'button', onclick: saveGarage }, 'Save'))); }
   async function saveGarage() {
     try {
-      const r = await post('/api/saves/' + enc(state.current) + '/apply', { edits: { garage: buildChoice(p) } });
-      state.pend = emptyPend(); state.open = null; state.garage = await api('/api/saves/' + enc(state.current) + '/feature/garage'); state.overview = r.overview;
+      const r = await post('/api/saves/' + enc(state.current) + '/apply', { edits: { garage: { ...buildChoice(p), ...(kit.edits().garage || {}) } } });
+      state.pend = emptyPend(); state.open = null; kitGarage().forEach(k => kit.stage.delete(k)); kit.forget(); state.garage = await api('/api/saves/' + enc(state.current) + '/feature/garage'); state.overview = r.overview;
       render(); toast('Saved. Backup ' + r.backup + ' is in Backups.', 'ok');
     } catch (e) { toast(say(e), 'err'); }
   }
