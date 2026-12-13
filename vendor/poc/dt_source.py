@@ -160,7 +160,7 @@ def interactive_console():
 
 
 def configured_host_name():
-    value = os.environ.get("DT_HOST_NAME", "Save Garage").strip()
+    value = os.environ.get("DT_HOST_NAME", "FreeGarage").strip()
     try:
         encoded = value.encode("ascii")
     except UnicodeEncodeError as exc:
@@ -295,7 +295,7 @@ def advertise(sock, console_ip, after=0.0):
             time.sleep(min(1.0, max(0.0, until - time.monotonic())))
             if LAST_SEARCH[0] and LAST_SEARCH[0][0] == console_ip:
                 return
-        print(f"[ddp] no search from the PS5 in {after:g} s: announcing Save Garage to {console_ip} "
+        print(f"[ddp] no search from the PS5 in {after:g} s: announcing FreeGarage to {console_ip} "
               f"from {local_ipv4_toward(console_ip) or 'this computer'}", flush=True)
     while True:
         time.sleep(1.0)
@@ -327,7 +327,7 @@ def announce_delay():
         return 0.0
 
 
-# Linux (linuxsend-160, Discord, 1.59.5): "The PS5 finds Save Garage at the download part but won't find it at the send
+# Linux (linuxsend-160, Discord, 1.59.5): "The PS5 finds FreeGarage at the download part but won't find it at the send
 # back part", on two Linux PCs, while Windows on the same network and PS5 sends back. Nothing in the search listener
 # changed from 1.58.0 to 1.59.5 (UDP 1006 on 0.0.0.0 with SO_REUSEADDR, as before), and the 1.59.5 Linux build answers a
 # broadcast search; a download only sends to the PS5 (no inbound packet), a send-back needs the PS5's search broadcast
@@ -1141,7 +1141,7 @@ def v4_fallback_due(sock, address, stamp, seconds):
     print(f"[compat] no data connection {int(seconds)} s after the IPv6 answer: this try ends, and the next answer "
           "gives this PC's IPv4 data address", flush=True)
     try:
-        sock.shutdown(socket.SHUT_RDWR)  # the try ends: the PS5 asks again (or the player picks Save Garage again)
+        sock.shutdown(socket.SHUT_RDWR)  # the try ends: the PS5 asks again (or the player picks FreeGarage again)
     except OSError:
         pass
 
