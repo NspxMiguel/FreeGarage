@@ -12,7 +12,7 @@ for f in tests/test_*.py; do
     if (( rc != 0 && rc != 5 )); then
         bad=1
         echo "BAD rc=$rc $f"
-        echo "$out" | grep -E "^(FAILED|ERROR)|passed|failed|Timeout" | head -15
+        echo "$out" | grep -E "^(FAILED|ERROR)|^E  |passed|failed|Timeout" | cut -c1-400 | head -25
     fi
 done
 exit $bad
