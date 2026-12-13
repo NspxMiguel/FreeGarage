@@ -22,7 +22,7 @@ const ERR = {
   not_found: 'That item was not found.', console_ip_must_be_on_your_home_network: 'That address is not on a home network (10.x, 192.168.x or 172.16-31.x).',
   garlic_answer_needed: 'Pick Yes or No first.', needs_full_save: 'This save does not have what this part needs.',
 };
-function say(e) { return (ERR[e.code] || 'Refused (' + (e.code || 'error') + ')') + (e.detail ? ': ' + e.detail : ''); }
+function say(e) { return (e.code === 'open_your_save' ? 'Open your own save first' : ERR[e.code] || 'Refused (' + (e.code || 'error') + ')') + (e.detail ? ': ' + e.detail : ''); }
 async function api(path, opts = {}) {
   const r = await fetch(path, opts);
   let body = null; try { body = await r.json(); } catch { /* not JSON */ }
@@ -51,6 +51,10 @@ function noSave() {
     h('button', { class: 'btn primary', type: 'button', onclick: () => go('home') }, 'Go to Home'));
 }
 
+/** On the demo save the pages are a catalogue: say so once, under the title. */
+function catalogueNote() {
+  return state.current === 'demo-save' ? h('p', { class: 'note' }, 'Catalogue view: everything is listed. Open your save in Home to change it.') : null;
+}
 /** A picture the player supplied (Settings, Pictures), or null. kind: vehicles, weapons, hair, clothes; key or keys. */
 function pic(kind, key, who) {
   let set = (state.pics || {})[kind] || {};
@@ -77,7 +81,8 @@ async function load() {
   state.pics = await api('/api/pictures').catch(() => ({}));
   state.exp = !!(state.info.setup && state.info.setup.experimental);
   $('#version').textContent = 'v' + state.info.version;
-  if (!state.current && state.info.saves.length) await openSave(state.info.saves[0], true);
+  if (!state.info.saves.length) { await api('/api/demo', { method: 'POST' }); state.info = await api('/api/state'); }
+  if (!state.current) await openSave(state.info.saves.find(n => n !== 'demo-save') || state.info.saves[0], true);
   renderNav(); render();
   if (!state.info.setup) wizard();
 }
@@ -230,7 +235,7 @@ function viewGarage() {
   else api('/api/saves/' + enc(state.current) + '/feature/garage').then(g => { state.garage = g; state.pend = state.pend || emptyPend(); paint(); }).catch(e => host.replaceChildren(h('p', { class: 'note' }, say(e))));
   state.pend = state.pend || emptyPend();
   return h('section', { class: 'page' }, h('h1', {}, 'Garage'),
-    h('p', { class: 'lede' }, 'Cars, plates, parts and properties. Pick changes, then save them all at once.'), host);
+    h('p', { class: 'lede' }, 'Cars, plates, parts and properties. Pick changes, then save them all at once.'), catalogueNote(), host);
 }
 function garageBody() {
   const g = state.garage, p = state.pend, wrap = h('div', {}), repaint = () => { const par = wrap.parentNode; if (par) par.replaceChildren(garageBody()); };

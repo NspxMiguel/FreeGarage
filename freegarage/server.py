@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import freegarage
 from freegarage import demosave, netguard, routes
-from freegarage import pictures
+from freegarage import pictures, preview
 from freegarage.store import MAX_SAVE, Store, StoreError
 
 import money
@@ -27,6 +27,7 @@ MIME = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', 
         '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json'}
 ATTRIBUTION = 'Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)'
 MODIFIED = 'FreeGarage is a modified, unofficial version. It is not made, checked or supported by NotHGM.'
+DEMO = 'demo-save'          # made up: its pages show the whole catalogue, and only its money can be changed
 SAVE_URL = re.compile(r'/api/saves/([^/]+)/([a-z]+)\Z')
 
 
@@ -133,12 +134,14 @@ class App:
 
     def demo(self):
         with self.lock:
-            name = 'demo-save'
+            name = DEMO
             self.store.import_save(name, demosave.build())
         return name
 
     def apply(self, name, body):
         edits = body.get('edits')
+        if name == DEMO and isinstance(edits, dict) and set(edits) - {'money'}:
+            raise ApiError(409, 'open_your_save', 'open your own save in Home to apply this')
         if not isinstance(edits, dict) or not edits:
             raise ApiError(400, 'no_edits')
         with self.lock:
@@ -238,7 +241,10 @@ def make_handler(app):
                 if fid not in READ_IDS:
                     raise ApiError(404, 'not_found')
                 try:
-                    data = __import__(fid).read(app.store.read(name))
+                    read = preview.data if name == DEMO else (lambda f, b: __import__(f).read(b))
+                    data = read(fid, app.store.read(name))
+                    if fid == 'outfits':
+                        preview.outfit_parts(data)
                 except Exception as e:
                     raise ApiError(422, 'needs_full_save', getattr(e, 'code', None) or str(e)[:120]) from e
                 return self._send(200, json.dumps(data, default=str).encode(), 'application/json')

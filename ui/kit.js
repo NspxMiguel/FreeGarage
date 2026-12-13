@@ -114,6 +114,6 @@ const kit = {
   /** A page shell: title, lede, content, and the Save bar. */
   page(title, lede, ...content) {
     if (!state.current) return noSave();
-    return h('section', { class: 'page' }, h('h1', {}, title), h('p', { class: 'lede' }, lede), ...content, kit.bar());
+    return h('section', { class: 'page' }, h('h1', {}, title), h('p', { class: 'lede' }, lede), catalogueNote(), ...content, kit.bar());
   },
 };

@@ -162,7 +162,7 @@ def test_unknown_feature_is_404_and_no_module_name_is_taken_from_the_page(app):
     for f in ('os', 'socket', '..', 'garage.py', 'money'):
         assert call(app, 'GET', '/api/saves/demo-save/feature/' + f)[0] == 404, f
     st, g = call(app, 'GET', '/api/saves/demo-save/feature/garage')
-    assert st == 200 and g['problem'] == 'garage_layout'      # read, but it says this save has no garage
+    assert st == 200 and g['catalogue'] and not g.get('problem')   # the demo shows the catalogue
 
 
 def test_setup_wizard_maps_each_console_to_the_right_consent(app):
@@ -247,3 +247,21 @@ def test_progress_page_choices_are_understood_by_the_engine(key, choice):
         savedit.apply(demosave.build(), {'completion': {key: choice}})
     except Exception as e:
         assert 'bad_request' not in str(e), e
+
+
+def test_demo_shows_the_whole_catalogue_and_only_money_can_change(tmp_path):
+    from freegarage import demosave, preview, server
+    b = demosave.build()
+    for fid in server.READ_IDS:
+        d = preview.data(fid, b)
+        assert isinstance(d, dict) and not d.get('problem'), fid
+    for fid in ('guns', 'consumables', 'ammo'):
+        assert all(any(c.get(k) for k in ('offered', 'consumables', 'missing')) for c in preview.data(fid, b)['characters']), fid
+    assert len(preview.data('outfits', b)['characters'][0]['outfits']) > 50
+    assert preview.data('nails', b)['characters']['lucia']['kinds']['manicure']['rows']
+    httpd, app = server.serve(0, tmp_path)
+    try:
+        with pytest.raises(server.ApiError):
+            app.apply(app.demo(), {'edits': {'garage': {'renumber': 'all'}}})
+    finally:
+        httpd.server_close()

@@ -27,6 +27,8 @@ full save (`scripts/page_fixtures.py`). No real GTA VI save was available to thi
 - **Progress:** the 100% checklist and every completion part, health, armour, time, levels and capacity, fog, radio, contacts, news, where you load in, story fixes.
 - **Share:** vehicle share codes and `.sgvehicle.json` files, out and in.
 
+With no save of your own open, the pages work as a catalogue: every car, outfit, hair, weapon and checklist line is listed, and only the made-up demo save's money can be changed.
+
 ## Pictures
 
 FreeGarage ships no game artwork. In **Settings, Pictures** you can pick a Save Garage zip that you downloaded yourself; its car and weapon pictures are copied into `~/.freegarage/pictures` and shown in the Garage and Gear pages. They are (c) Rockstar Games and stay on your computer.

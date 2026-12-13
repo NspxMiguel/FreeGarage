@@ -19,7 +19,7 @@
       const q = h('input', { type: 'text', class: 'full', placeholder: 'Search ' + c.outfits.length + ' outfits', 'aria-label': 'Search outfits' });
       const list = h('ul', { class: 'rows scroll360' });
       const draw = () => { const t = q.value.trim().toLowerCase();
-        list.replaceChildren(...c.outfits.filter(o => !t || ((o.name || '') + ' ' + (o.variant || '')).toLowerCase().includes(t)).slice(0, 60).map(o => h('li', {}, pic('clothes', o.id, c.key),
+        list.replaceChildren(...c.outfits.filter(o => !t || ((o.name || '') + ' ' + (o.variant || '')).toLowerCase().includes(t)).slice(0, 60).map(o => h('li', {}, h('span', { class: 'pieces' }, (o.parts || []).map(i => pic('clothes', i, c.key)).filter(Boolean).slice(0, 6)),
           h('div', { class: 'main' }, h('div', { class: 'title' }, nm(o.name || 'Outfit ' + o.number, o.id), o.variant ? h('span', { class: 'sub' }, o.variant.replace('_', ' ')) : null),
             h('div', { class: 'sub' }, [o.state === 'has' ? 'already in a slot' : null, o.tested ? null : 'not tested on a console', ...(o.notes || [])].filter(Boolean).join(' · '))),
           h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: add().includes(o.id) ? true : null, onchange: ev => { const s = new Set(add()); ev.target.checked ? s.add(o.id) : s.delete(o.id); set('add', [...s]); } }), 'Add')))); };
