@@ -20,15 +20,23 @@
     ['tasks', 'Optional tasks', 'Raise the counter only', { counter_only: true }, false],
     ['gangs', 'Gangs', 'Raise the counter only', { counter_only: true }, false],
     ['sidemissions', 'Side missions', 'The ones on offer', { experimental: true, tasks: 'offered' }, true],
+    ['awards', 'Profile awards', 'All 54 awards', { awards: 'all' }, false],
+    ['stuntDiscovery', 'Stunts in Discovery', 'Jumps, base jumps, bridges and knife flights', ['jumps', 'base', 'bridges'], false],
+    ['shopIntros', 'Mod shop intros', 'Mark every intro as seen', { experimental: true, mark: 'all' }, true],
+    // the last three only work (or only make sense) in some saves, so "Complete everything" leaves them out
+    ['rangeRewards', 'Shooting range rewards', 'Needs all 42 courses at gold', { experimental: true, give: 'all' }, true, 'alone'],
+    ['heistPrep', 'Cartel heist preparation', 'Three rigged towers and the intel, before the finale', { towers: 3, intel: true }, true, 'alone'],
+    ['hideoutWatches', 'Gang hideout watches', 'Repair: takes the hideout watches out of the wardrobe', { locations: 'all' }, true, 'alone'],
   ];
   const cpath = k => 'completion.' + k;
 
   const checklist = () => kit.section({ id: 'checklist', title: 'Completion', sub: 'The 100% checklist and every part that can finish it', load: 'checklist', open: true, risk: 'low',
     render: d => {
       if (d && d.failed) return kit.problem(d.problem);
-      const stagedAll = () => PARTS.every(p => kit.has(cpath(p[0])));
+      const every = PARTS.filter(p => !p[5]);
+      const stagedAll = () => every.every(p => kit.has(cpath(p[0])));
       const all = h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: stagedAll() ? true : null, onchange: ev => {
-        PARTS.forEach(p => { if (p[4] && !state.exp) return; ev.target.checked ? kit.stage.set(cpath(p[0]), p[3]) : kit.stage.delete(cpath(p[0])); }); kit.changed(); render(); } }),
+        every.forEach(p => { if (p[4] && !state.exp) return; ev.target.checked ? kit.stage.set(cpath(p[0]), p[3]) : kit.stage.delete(cpath(p[0])); }); kit.changed(); render(); } }),
         'Complete everything below' + (state.exp ? '' : ' (not the experimental parts)'));
       const lines = (d.lines || []);
       return [h('p', { class: 'sub' }, 'Overall ', num(Math.round((d.overall.computed || 0) * 10) / 10 + '%'), ' · ', num(d.complete + ' of ' + d.of), ' lines done'),

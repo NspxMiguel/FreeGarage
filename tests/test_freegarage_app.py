@@ -232,3 +232,18 @@ def test_pictures_are_copied_from_a_zip_and_nothing_else_is_reachable(tmp_path):
     assert not pictures.SAFE.match('../demo.sav')
     with pytest.raises(ValueError):
         pictures.import_zip(b'not a zip', root)
+
+
+@pytest.mark.parametrize('key,choice', [('awards', {'awards': 'all'}), ('stuntDiscovery', ['jumps', 'base', 'bridges']),
+                                        ('shopIntros', {'experimental': True, 'mark': 'all'}),
+                                        ('rangeRewards', {'experimental': True, 'give': 'all'}),
+                                        ('heistPrep', {'towers': 3, 'intel': True}), ('hideoutWatches', {'locations': 'all'})])
+def test_progress_page_choices_are_understood_by_the_engine(key, choice):
+    """The demo save has no progress data, so the engine refuses it, but never because the choice itself is wrong."""
+    import savedit
+
+    from freegarage import demosave
+    try:
+        savedit.apply(demosave.build(), {'completion': {key: choice}})
+    except Exception as e:
+        assert 'bad_request' not in str(e), e
