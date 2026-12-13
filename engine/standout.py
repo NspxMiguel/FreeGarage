@@ -14,6 +14,8 @@ import garagevariants
 from standoutdata import RECIPES
 
 ART = Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parents[1]) / 'ui' / 'art' / 'standouts'
+if not ART.is_dir():             # FreeGarage: game art is the player's own (scripts/fetch_game_art.sh)
+    ART = Path.home() / '.freegarage' / 'art' / 'standouts'
 # a plate a recipe comes with (none since 1.51.0: VAL CIV, the Valiant Tempesta, is in the Police & emergency section)
 PLATES = {}
 # TRACKERS (garage.py): integrated_tracker, advanced_tracker and two more tracker parts the research recipes name; with

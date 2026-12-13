@@ -23,6 +23,13 @@ python3 -m venv .venv
 .venv/bin/python engine/main.py --open             # Windows: .venv\Scripts\python engine\main.py --open
 ```
 
+The game's map and pictures are not in this repository. To fetch them from the upstream project into
+`~/.freegarage` (the Teleport tab and the pictures need them):
+
+```sh
+scripts/fetch_game_art.sh
+```
+
 You sign in to your GarlicSaves account once, on their website; the computer stays signed in. Your password is never
 typed into FreeGarage. Keep the original save: FreeGarage is experimental and comes with no warranty.
 

@@ -92,6 +92,8 @@ K_SPAWN_DATA, K_LAST_POS, K_LAST_CHAR = '$0xdee94c27', '$0x2118c848', '$0x72f469
 AXES = ('$x', '$y', '$z')
 CHARACTERS = {fl.joaat('player_lucia'): 'lucia', fl.joaat('player_jason'): 'jason'}
 GRID_FILE = Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parent.parent) / 'ui' / 'map' / 'ground.bin.gz'
+if not GRID_FILE.is_file():      # FreeGarage: game data is the player's own (scripts/fetch_game_art.sh)
+    GRID_FILE = Path.home() / '.freegarage' / 'map' / 'ground.bin.gz'
 LIFT = 1.5                     # added to the surface (a marker) or to a custom z: see THE GROUND GRID
 HIGH = 30.0                    # a save spot this high up is likely inside a building
 SHORE_Z = 1.0                  # walkable ground at most this high near a water cell is 'shore'

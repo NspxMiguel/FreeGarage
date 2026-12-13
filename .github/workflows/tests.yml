@@ -15,5 +15,6 @@ jobs:
         with: { python-version: '3.13' }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: pip install -r requirements.txt pytest pytest-timeout
+      - run: pip install -r requirements.txt pytest pytest-timeout pillow numpy
+      - run: scripts/fetch_game_art.sh ui
       - run: scripts/ci_tests.sh ${{ matrix.shard }} 6
