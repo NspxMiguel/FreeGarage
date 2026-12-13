@@ -5,3 +5,8 @@ __pycache__/
 .DS_Store
 research/
 dist/
+ui/art/**/*.webp
+ui/art/**/*.png
+ui/art/**/*.jpg
+ui/map/*.webp
+ui/map/*.bin.gz
