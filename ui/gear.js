@@ -90,7 +90,8 @@
         list.replaceChildren(...r.items.map(it => {
           const gunSel = it.guns.length ? h('select', { 'aria-label': 'For which gun' }, it.guns.map(g => h('option', { value: g.id }, g.name))) : null;
           const btn = (key, lab) => h('button', { class: 'btn sm', type: 'button', onclick: () => stage(it, key, gunSel ? gunSel.value : null) }, lab);
-          return h('li', {}, h('div', { class: 'main' }, h('div', { class: 'title' }, it.name), h('div', { class: 'sub' }, it.cat + ' · ' + it.kind + (it.tags.includes('story') ? ' · story item' : '') + (it.tags.includes('edited') ? ' · edited saves only' : ''))),
+          const who1 = it.who === 'J' ? 'jason' : it.who === 'L' ? 'lucia' : null;
+          return h('li', {}, pic('clothes', it.id, who1) || pic('hair', it.id, who1), h('div', { class: 'main' }, h('div', { class: 'title' }, it.name), h('div', { class: 'sub' }, it.cat + ' · ' + it.kind + (it.tags.includes('story') ? ' · story item' : '') + (it.tags.includes('edited') ? ' · edited saves only' : ''))),
             h('div', { class: 'act' }, gunSel, it.who.includes('L') ? btn('lucia', 'Lucia') : null, it.who.includes('J') ? btn('jason', 'Jason') : null));
         }));
       };

@@ -54,7 +54,7 @@ function noSave() {
 /** A picture the player supplied (Settings, Pictures), or null. kind: vehicles, weapons, hair, clothes; key or keys. */
 function pic(kind, key, who) {
   let set = (state.pics || {})[kind] || {};
-  if (kind === 'hair' || kind === 'clothes') set = set[who] || {};
+  if (kind === 'hair' || kind === 'clothes') set = who ? set[who] || {} : { ...set.jason, ...set.lucia };
   const k = [].concat(key).find(x => x && set[x]);
   return k ? h('img', { class: 'thumb', src: set[k], alt: '', loading: 'lazy' }) : null;
 }
