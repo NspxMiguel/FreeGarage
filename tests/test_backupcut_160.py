@@ -331,7 +331,7 @@ class EndState(fw.gd.Folder):
 
 class Page(unittest.TestCase):
     NEW = ('GarlicSaves and the backup service are both busy',
-           'GarlicSaves couldn’t do this job, and FreeGarage’s backup service was busy with other saves each time Save '
+           'GarlicSaves couldn’t do this job, and FreeGarage’s backup service was busy with other saves each time Free'
            'Garage tried it, so nothing was done. That is on their side: your PS5, your network and FreeGarage are '
            'fine. Your saves are safe on this computer.')
 

@@ -30,7 +30,7 @@ LABEL = 'Or get VIP'
 WHAT = 'VIP on the FreeGarage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.'
 NO_SPEED = 'It’s a way to support FreeGarage: it doesn’t speed up decryption or change any queue.'
 BUTTON = 'Get VIP'
-HELP_LINE = ('You can also get VIP on the FreeGarage Discord, £15 paid once, with Get VIP below. It’s a way to support Save '
+HELP_LINE = ('You can also get VIP on the FreeGarage Discord, £15 paid once, with Get VIP below. It’s a way to support Free'
              'Garage: it doesn’t speed up decryption or change any queue.')
 PILL_NAME = 'Get VIP on the FreeGarage Discord'
 NEW_TEXTS = (LABEL, WHAT, NO_SPEED, BUTTON, HELP_LINE, PILL_NAME)

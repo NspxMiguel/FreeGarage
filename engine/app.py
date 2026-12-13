@@ -1429,7 +1429,7 @@ def key_gate_wait():
                 log('Still waiting for GarlicSaves before the PS5 step: %s.' % KEY_GATE_WORDS.get(last, last))
             waited = time.monotonic() - t0
             if waited >= limit:
-                raise Fail('key_gate_cap', "waited %d min for GarlicSaves before the PS5 step (%s), the most Save "
+                raise Fail('key_gate_cap', "waited %d min for GarlicSaves before the PS5 step (%s), the most Free"
                            "Garage is set to wait; the PS5 step didn't start"
                            % (max(1, round(waited / 60)), KEY_GATE_WORDS.get(last, last)))
             if CANCEL.wait(KEY_GATE_EVERY):

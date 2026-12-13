@@ -479,7 +479,7 @@ class AppSetting(unittest.TestCase):
             app.crypto_failover('decrypt', 'done', None)
             self.assertEqual(app.JOB['backup'], ['decrypt'])
             text = '\n'.join(l['m'] for l in app.JOB['log'])
-            self.assertIn("GarlicSaves couldn't decrypt this save (it is down or overloaded (HTTP 503)), so Save "
+            self.assertIn("GarlicSaves couldn't decrypt this save (it is down or overloaded (HTTP 503)), so Free"
                           "Garage's backup service is doing it", text)
             self.assertIn("FreeGarage's backup service: decrypt finished", text)
             self.assertIn("FreeGarage's backup service couldn't encrypt it either: FreeGarage's backup service is busy "

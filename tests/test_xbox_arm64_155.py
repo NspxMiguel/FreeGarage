@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(ROOT / 'vendor'))
 from xbox_cloud import errors, native_bridge as nb   # noqa: E402
 
-COMMAND = [r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', '-NoProfile', '-File', r'C:\FreeGarage\launch.ps1']
+COMMAND = [r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', '-NoProfile', '-File', r'C:\Free Garage\launch.ps1']
 
 
 class FakeKernel32:
@@ -125,7 +125,7 @@ class RunAsArm64(unittest.TestCase):
         c = k.create
         self.assertEqual(c.app, COMMAND[0])                         # the full path: CreateProcess never searches
         self.assertEqual(c.line, subprocess.list2cmdline(COMMAND))  # quoted as subprocess.run quotes it
-        self.assertIn('"C:\\FreeGarage\\launch.ps1"', c.line)
+        self.assertIn('"C:\\Free Garage\\launch.ps1"', c.line)
         self.assertFalse(c.inherit)
         self.assertEqual(c.flags, nb.CREATE_NO_WINDOW | nb.EXTENDED_STARTUPINFO_PRESENT)
         self.assertTrue(c.attributes)
