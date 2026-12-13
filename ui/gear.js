@@ -19,7 +19,7 @@
     return h('ul', { class: 'rows' }, rows.map(r => h('li', {},
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: Array.isArray(kit.get(path)) && cur().includes(r.id) ? true : null,
         onchange: ev => { const s = new Set(cur()); ev.target.checked ? s.add(r.id) : s.delete(r.id); s.size ? kit.set(path, [...s]) : kit.clear(path); } }),
-        h('span', {}, label(r), sub ? h('span', { class: 'sub' }, sub(r)) : null)))));
+        pic('weapons', r.name), h('span', {}, label(r), sub ? h('span', { class: 'sub' }, sub(r)) : null)))));
   }
   const allToggle = (text, path, count) => kit.check(text + (count != null ? ' (' + count + ')' : ''), path, 'all');
 

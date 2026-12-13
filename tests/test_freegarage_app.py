@@ -211,3 +211,24 @@ def test_new_pages_are_served(app):
         c = http.client.HTTPConnection('127.0.0.1', app.port)
         c.request('GET', '/' + f, headers={'Host': '127.0.0.1:%d' % app.port})
         assert c.getresponse().status == 200
+
+
+def test_pictures_are_copied_from_a_zip_and_nothing_else_is_reachable(tmp_path):
+    import io
+    import zipfile
+
+    from freegarage import pictures
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w') as z:
+        z.writestr('x/ui/art/vehicles/aa-320.webp', b'car')
+        z.writestr('x/ui/art/vehicles/../../../evil.webp', b'no')
+        z.writestr('x/engine/app.py', b'no')
+        z.writestr('x/ui/art/pictures.js', "window.SG_ART = " + '{"vehicles":{"airbus":["Bus","aa-320.webp",320,180]}};')
+    root = tmp_path / 'pictures'
+    assert pictures.import_zip(buf.getvalue(), root) == 1
+    assert pictures.index(root)['vehicles']['airbus'] == '/pictures/vehicles/aa-320.webp'
+    assert sorted(p.name for p in tmp_path.rglob('*') if p.is_file()) == ['aa-320.webp', 'art.json']
+    assert not pictures.SAFE.match('vehicles/../art.json')
+    assert not pictures.SAFE.match('../demo.sav')
+    with pytest.raises(ValueError):
+        pictures.import_zip(b'not a zip', root)

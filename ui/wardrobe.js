@@ -19,7 +19,7 @@
       const q = h('input', { type: 'text', class: 'full', placeholder: 'Search ' + c.outfits.length + ' outfits', 'aria-label': 'Search outfits' });
       const list = h('ul', { class: 'rows scroll360' });
       const draw = () => { const t = q.value.trim().toLowerCase();
-        list.replaceChildren(...c.outfits.filter(o => !t || ((o.name || '') + ' ' + (o.variant || '')).toLowerCase().includes(t)).slice(0, 60).map(o => h('li', {},
+        list.replaceChildren(...c.outfits.filter(o => !t || ((o.name || '') + ' ' + (o.variant || '')).toLowerCase().includes(t)).slice(0, 60).map(o => h('li', {}, pic('clothes', o.id, c.key),
           h('div', { class: 'main' }, h('div', { class: 'title' }, nm(o.name || 'Outfit ' + o.number, o.id), o.variant ? h('span', { class: 'sub' }, o.variant.replace('_', ' ')) : null),
             h('div', { class: 'sub' }, [o.state === 'has' ? 'already in a slot' : null, o.tested ? null : 'not tested on a console', ...(o.notes || [])].filter(Boolean).join(' · '))),
           h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: add().includes(o.id) ? true : null, onchange: ev => { const s = new Set(add()); ev.target.checked ? s.add(o.id) : s.delete(o.id); set('add', [...s]); } }), 'Add')))); };
@@ -39,10 +39,12 @@
       return [h('div', { class: 'grid2 fields' }, Object.keys(offer).map(kind => {
         const cur = c.current && c.current[kind], staged = kit.get(path + kind);
         const swatch = id => { const s = (d.swatches || {})[id]; return s && s[0] ? s[0] : null; };
-        const s = swatch(staged || (cur && cur.id)); const dot = s ? h('i', { class: 'dot' }) : null; if (dot) dot.style.background = s;
+        const s = swatch(staged || (cur && cur.id)); const shots = offer[kind].filter(o => ((state.pics.hair || {})[c.key] || {})[o.id]);
+        const dot = s ? h('i', { class: 'dot' }) : null; if (dot) dot.style.background = s;
         return h('label', { class: 'field-col' }, h('span', { class: 'sub' }, KIND[kind] || kind, dot),
           h('select', { 'aria-label': KIND[kind] || kind, onchange: ev => ev.target.value ? kit.set(path + kind, ev.target.value) : kit.clear(path + kind) },
-            h('option', { value: '' }, cur ? 'Now: ' + (cur.name || cur.id) : 'Keep as it is'), offer[kind].map(o => h('option', { value: o.id, selected: staged === o.id ? true : null }, o.name || o.id))));
+            h('option', { value: '' }, cur ? 'Now: ' + (cur.name || cur.id) : 'Keep as it is'), offer[kind].map(o => h('option', { value: o.id, selected: staged === o.id ? true : null }, o.name || o.id))),
+          shots.length ? h('div', { class: 'shots' }, shots.map(o => h('button', { type: 'button', class: 'shot' + (staged === o.id ? ' on' : ''), title: o.name || o.id, onclick: () => { kit.set(path + kind, o.id); ctx.refresh(); } }, pic('hair', o.id, c.key)))) : null);
       })), c.key === 'jason' ? kit.check('Take the beard off first', path + 'beardReset', true) : null,
         c.skipped && c.skipped.length ? h('p', { class: 'sub' }, c.skipped.length + ' look record(s) are left alone.') : null];
     }) });
@@ -75,7 +77,7 @@
         const flip = (p, o, on) => { const a = (kit.get(p) || []).filter(x => !(x.owner === c.key && x.item === o.id)); if (on) a.push({ owner: c.key, item: o.id }); a.length ? kit.set(p, a) : kit.clear(p); };
         const draw = () => { const t = q.value.trim().toLowerCase();
           list.replaceChildren(...mine.filter(o => !t || (o.name || '').toLowerCase().includes(t)).slice(0, 60).map(o => { const owned = have[o.id] && have[o.id].owned;
-            return h('li', {}, h('div', { class: 'main' }, h('div', { class: 'title' }, nm(o.name, o.id)), h('div', { class: 'sub' }, [owned ? 'has it' + (have[o.id].worn ? ', worn' : '') : null, o.retired ? 'no longer sold' : null, o.way === 'experimental' ? 'experimental way' : null].filter(Boolean).join(' · '))),
+            return h('li', {}, pic('clothes', o.id, c.key), h('div', { class: 'main' }, h('div', { class: 'title' }, nm(o.name, o.id)), h('div', { class: 'sub' }, [owned ? 'has it' + (have[o.id].worn ? ', worn' : '') : null, o.retired ? 'no longer sold' : null, o.way === 'experimental' ? 'experimental way' : null].filter(Boolean).join(' · '))),
               owned ? h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: has(remP, o) ? true : null, onchange: ev => flip(remP, o, ev.target.checked) }), 'Take off')
                 : h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: has(addP, o) ? true : null, onchange: ev => flip(addP, o, ev.target.checked) }), 'Add')); })); };
         q.addEventListener('input', draw); draw();
@@ -92,7 +94,7 @@
       if (c.problem && c.problem !== 'no_hair') return kit.problem(c.problem + (c.problemReason ? ': ' + c.problemReason : ''));
       const p = 'storyHair.lucia.';
       const rep = d.repair && d.repair.lucia && d.repair.lucia.length;
-      return [h('p', { class: 'sub' }, 'Now: ', c.styleName || c.style || 'unknown', c.colourName ? ' · ' + c.colourName : ''),
+      return [h('div', { class: 'shots' }, d.styles.map(s => pic('hair', s.id, 'lucia'))), h('p', { class: 'sub' }, 'Now: ', c.styleName || c.style || 'unknown', c.colourName ? ' · ' + c.colourName : ''),
         h('div', { class: 'grid2 fields' }, h('label', { class: 'field-col' }, h('span', { class: 'sub' }, 'Hairstyle'), h('select', { 'aria-label': 'Hairstyle', onchange: ev => ev.target.value ? kit.set(p + 'style', ev.target.value) : kit.clear(p + 'style') },
           h('option', { value: '' }, 'Keep'), d.styles.map(s => h('option', { value: s.id, selected: kit.get(p + 'style') === s.id ? true : null }, s.name + (s.tested ? '' : ' (not tested)'))))),
           h('label', { class: 'field-col' }, h('span', { class: 'sub' }, 'Colour'), h('select', { 'aria-label': 'Colour', onchange: ev => kit.set(p + 'colour', ev.target.value) }, h('option', { value: 'keep' }, 'Keep my colour'), h('option', { value: 'story', selected: kit.get(p + 'colour') === 'story' ? true : null }, 'Her story colour')))),

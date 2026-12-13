@@ -27,6 +27,12 @@ full save (`scripts/page_fixtures.py`). No real GTA VI save was available to thi
 - **Progress:** the 100% checklist and every completion part, health, armour, time, levels and capacity, fog, radio, contacts, news, where you load in, story fixes.
 - **Share:** vehicle share codes and `.sgvehicle.json` files, out and in.
 
+## Pictures
+
+FreeGarage ships no game artwork. In **Settings, Pictures** you can pick a Save Garage zip that you downloaded yourself; its car and weapon pictures are copied into `~/.freegarage/pictures` and shown in the Garage and Gear pages. They are (c) Rockstar Games and stay on your computer.
+
+Save Garage draws hair and clothes previews from models on its author's server, so they are not in that zip. To see them here, add your own pictures as `pictures/hair/lucia/<item id>.png` (or `.webp`, `.jpg`), the same for `jason` and for `pictures/clothes/`.
+
 ## Run it
 
 You need Python 3.10 or newer. No other packages, no install step, nothing is downloaded.

@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import freegarage
 from freegarage import demosave, netguard, routes
+from freegarage import pictures
 from freegarage.store import MAX_SAVE, Store, StoreError
 
 import money
@@ -241,6 +242,14 @@ def make_handler(app):
                 except Exception as e:
                     raise ApiError(422, 'needs_full_save', getattr(e, 'code', None) or str(e)[:120]) from e
                 return self._send(200, json.dumps(data, default=str).encode(), 'application/json')
+            if path == '/api/pictures':
+                return self._json(pictures.index(app.store.home / 'pictures'))
+            if path.startswith('/pictures/'):
+                rel = path[len('/pictures/'):]
+                f = app.store.home / 'pictures' / rel
+                if not pictures.SAFE.match(rel) or not f.is_file():
+                    raise ApiError(404, 'not_found')
+                return self._send(200, f.read_bytes(), MIME.get(f.suffix, 'image/jpeg'))
             for rx, fn in routes.GET:
                 m = rx.match(path)
                 if m:
@@ -264,6 +273,12 @@ def make_handler(app):
                 return self._json(app.consent(json.loads(self._body(4096) or b'{}')))
             if path == '/api/setup':
                 return self._json(app.setup(json.loads(self._body(4096) or b'{}')))
+            if path == '/api/pictures':
+                try:
+                    with app.lock:
+                        return self._json({'copied': pictures.import_zip(self._body(pictures.MAX_ZIP), app.store.home / 'pictures')})
+                except ValueError as e:
+                    raise ApiError(422, 'no_pictures', str(e)) from None
             if path == '/api/demo':
                 return self._json({'name': app.demo()})
             if path == '/api/saves':

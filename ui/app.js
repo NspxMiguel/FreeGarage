@@ -51,8 +51,30 @@ function noSave() {
     h('button', { class: 'btn primary', type: 'button', onclick: () => go('home') }, 'Go to Home'));
 }
 
+/** A picture the player supplied (Settings, Pictures), or null. kind: vehicles, weapons, hair, clothes; key or keys. */
+function pic(kind, key, who) {
+  let set = (state.pics || {})[kind] || {};
+  if (kind === 'hair' || kind === 'clothes') set = set[who] || {};
+  const k = [].concat(key).find(x => x && set[x]);
+  return k ? h('img', { class: 'thumb', src: set[k], alt: '', loading: 'lazy' }) : null;
+}
+function viewPictures() {
+  const n = o => Object.values(o || {}).reduce((t, v) => t + (typeof v === 'string' ? 1 : Object.keys(v).length), 0);
+  const counts = Object.entries(state.pics || {}).filter(([, v]) => n(v)).map(([k, v]) => k + ' ' + n(v)).join(' · ');
+  const file = h('input', { type: 'file', accept: '.zip', 'aria-label': 'Save Garage zip', onchange: async () => {
+    if (!file.files[0]) return;
+    try { const r = await api('/api/pictures', { method: 'POST', body: file.files[0] }); state.pics = await api('/api/pictures'); toast(r.copied + ' pictures copied.', 'ok'); render(); }
+    catch (e) { toast(say(e), 'err'); }
+  } });
+  return h('div', {}, h('h2', {}, 'Pictures'),
+    h('p', { class: 'sub' }, 'FreeGarage ships no game artwork. Download Save Garage (the zip, or its "Source code (zip)") yourself and pick it here to copy its car and weapon pictures into your data folder.'),
+    h('p', { class: 'sub' }, 'Hair and clothes pictures are not in that zip. Put your own in the data folder, in pictures/hair/lucia, pictures/clothes/jason and so on, named with the item id (.webp, .png or .jpg).'),
+    h('div', { class: 'row top10' }, file), h('p', { class: 'sub num top10' }, counts || 'No pictures yet.'));
+}
+
 async function load() {
   state.info = await api('/api/state');
+  state.pics = await api('/api/pictures').catch(() => ({}));
   state.exp = !!(state.info.setup && state.info.setup.experimental);
   $('#version').textContent = 'v' + state.info.version;
   if (!state.current && state.info.saves.length) await openSave(state.info.saves[0], true);
@@ -225,7 +247,7 @@ function garageBody() {
   const setOrDel = (map, k, val, on) => { if (on) map.set(k, val); else map.delete(k); };
   for (const v of g.vehicles) {
     const k = vkey(v), removed = p.remove.has(k), open = state.open === k;
-    list.append(h('li', {}, h('div', { class: 'main' }, h('div', { class: 'title' + (removed ? ' struck' : '') }, v.label), h('div', { class: 'sub num' }, meta(v))),
+    list.append(h('li', {}, pic('vehicles', [(g.catalogue.find(c => c.model === v.model) || {}).name, v.model]), h('div', { class: 'main' }, h('div', { class: 'title' + (removed ? ' struck' : '') }, v.label), h('div', { class: 'sub num' }, meta(v))),
       h('div', { class: 'act' }, h('button', { class: 'btn sm', type: 'button', onclick: () => { state.open = open ? null : k; repaint(); } }, open ? 'Close' : 'Edit'),
         h('button', { class: 'btn sm danger', type: 'button', onclick: () => { removed ? p.remove.delete(k) : p.remove.add(k); repaint(); } }, removed ? 'Keep' : 'Remove'))));
     if (!open) continue;
@@ -252,7 +274,7 @@ function garageBody() {
   const showList = () => {
     const t = q.value.trim().toLowerCase();
     results.replaceChildren(...g.catalogue.filter(c => !t || (c.label + ' ' + c.name + ' ' + c.class).toLowerCase().includes(t)).slice(0, 40).map(c => h('li', { class: 'pick-row', onclick: () => chooseCar(c) },
-      h('span', {}, c.label, ' ', h('span', { class: 'sub' }, c.class)), h('span', { class: 'act' }, c.owned ? h('span', { class: 'tag ok' }, 'owned') : null, c.crashWarn ? h('span', { class: 'tag warn' }, 'can crash') : null))));
+      pic('vehicles', [c.name, c.model]), h('span', { class: 'grow' }, c.label, ' ', h('span', { class: 'sub' }, c.class)), h('span', { class: 'act' }, c.owned ? h('span', { class: 'tag ok' }, 'owned') : null, c.crashWarn ? h('span', { class: 'tag warn' }, 'can crash') : null))));
   };
   const chooseCar = c => {
     const spot = h('select', { 'aria-label': 'Spot' }, h('option', { value: '' }, 'First free spot'), freeSpots.map(s => h('option', { value: s.id }, s.label + ' · spot ' + (s.index + 1))));
@@ -306,7 +328,7 @@ function viewPrivacy(embed) {
     h('ul', { class: 'rows' }, state.info.allowedHosts.map(x => h('li', {}, h('code', { class: 'num' }, x), h('span', { class: 'tag' }, c && c.mode === 'garlic' && c.agree ? 'allowed' : 'blocked')))),
     h('p', { class: 'small top10' }, 'Only if you choose GarlicSaves and press Agree. Fetching a save from a console is a later step, so no connection is made in any mode today.'));
 }
-function viewSettings() { return h('section', { class: 'page' }, h('h1', {}, 'Settings'), h('div', { class: 'settings-block' }, viewBackups(true)), h('div', { class: 'settings-block' }, viewPrivacy(true))); }
+function viewSettings() { return h('section', { class: 'page' }, h('h1', {}, 'Settings'), h('div', { class: 'settings-block' }, viewBackups(true)), h('div', { class: 'settings-block' }, viewPictures()), h('div', { class: 'settings-block' }, viewPrivacy(true))); }
 function render() { const v = $('#view'); v.replaceChildren((PAGES[state.view] || { home: viewHome, money: viewMoney, garage: viewGarage, settings: viewSettings }[state.view] || viewHome)()); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) { $('#modal').hidden = true; $('#modal').replaceChildren(); } });
 load().catch(e => { $('#view').replaceChildren(h('p', { class: 'note' }, 'FreeGarage could not start: ' + (e.message || e))); });

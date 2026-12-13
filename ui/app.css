@@ -169,3 +169,11 @@ textarea.code { font-family: var(--mono, ui-monospace, monospace); font-size: 13
 
 input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.thumb { width: 72px; height: 48px; object-fit: contain; flex: 0 0 auto; border-radius: 8px; }
+.rows li > .thumb + * { margin-right: auto; }
+.grow { margin-right: auto; }
+.shots { display: flex; flex-wrap: wrap; gap: 8px; max-height: 240px; overflow: auto; }
+.shot { border: 1px solid var(--line); border-radius: 12px; background: none; padding: 4px; cursor: pointer; }
+.shot.on { border-color: var(--t1); }
+.shots .thumb { width: 72px; height: 72px; }
