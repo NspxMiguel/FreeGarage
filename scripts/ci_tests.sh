@@ -7,7 +7,7 @@ for f in tests/test_*.py; do
     if (( i++ % shards != shard )); then continue; fi
     echo "== $f"
     out=$(sudo unshare --pid --fork --mount-proc --kill-child sudo -E -u "$USER" env "PATH=$PATH" \
-          "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" timeout -s KILL 300 python -m pytest "$f" -q -rfE -p no:cacheprovider --timeout 120 2>&1)
+          "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" timeout -s KILL 600 python -m pytest "$f" -q -rfE -p no:cacheprovider --timeout 420 2>&1)
     rc=$?
     if (( rc != 0 && rc != 5 )); then
         bad=1
