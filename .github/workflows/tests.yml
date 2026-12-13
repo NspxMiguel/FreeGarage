@@ -13,4 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: pip install -r requirements.txt pytest pytest-xdist pytest-timeout
-      - run: python -m pytest tests -v -n 4 --timeout 120 --timeout-method=thread -rfE
+      - env: { PYTHONUNBUFFERED: "1" }
+        run: timeout 20m python -u -m pytest tests -v -n 4 --timeout 120 --timeout-method=thread -rfE
