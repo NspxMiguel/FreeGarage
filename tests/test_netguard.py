@@ -21,9 +21,13 @@ def test_blocked(host):
         netguard.check_address((host, 443))
 
 
-def test_installed_guard_stops_real_sockets():
-    netguard.install()
+def test_installed_guard_stops_real_sockets(monkeypatch):
     import socket
+    for owner, name in ((socket, 'getaddrinfo'), (socket.socket, 'connect'), (socket.socket, 'connect_ex'),
+                        (socket.socket, 'sendto')):
+        monkeypatch.setattr(owner, name, getattr(owner, name))     # the patches end with this test
+    monkeypatch.setattr(netguard, '_real', {})
+    netguard.install()
     with pytest.raises(netguard.Blocked):
         socket.getaddrinfo('savegarage.dev', 443)
     with socket.socket() as s, pytest.raises(netguard.Blocked):
