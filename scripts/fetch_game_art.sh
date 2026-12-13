@@ -10,7 +10,8 @@ git -C "$tmp" init -q
 git -C "$tmp" fetch -q --depth 1 https://github.com/NotHGM/save-garage "$commit"
 git -C "$tmp" checkout -q FETCH_HEAD
 mkdir -p "$dest/art" "$dest/map"
+dest=$(cd "$dest" && pwd)          # absolute: the copy below runs from another folder
 cp "$tmp"/ui/map/*.bin.gz "$tmp"/ui/map/land.webp "$dest/map/"
 # only pictures: pictures.js and the FreeGarage icon and wordmark stay as they are
-(cd "$tmp/ui/art" && find . -type f -name '*.webp' -exec sh -c 'mkdir -p "$0/$(dirname "$1")" && cp "$1" "$0/$1"' "$(cd "$dest/art" && pwd)" {} \;)
+(cd "$tmp/ui/art" && find . -type f -name '*.webp' -exec sh -c 'mkdir -p "$0/$(dirname "$1")" && cp "$1" "$0/$1"' "$dest/art" {} \;)
 echo "Game art is in $dest"
